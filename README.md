@@ -91,9 +91,11 @@ Bookmarks belong to the browser profile and are shared across Facebook logins
 in that profile. They remain until removed, extension storage is cleared or the
 extension is uninstalled. If storage is full, remove some bookmarks and retry.
 
-Choose **Export to Excel (.xls)** above a nonempty list to download `reels.xls`.
+Choose **Export to Excel (.xls)** above a nonempty list. The file name includes
+the local export date in browser locale order, such as `reels-03-24-2026.xls`
+in US English or `reels-24-03-2026.xls` in Italian.
 The workbook contains the saved links, creator names and profile links, local
-save times, available durations in seconds, counts and Reel IDs. Missing values
+save times, durations rounded to whole seconds, counts and Reel IDs. Missing values
 stay blank and IDs are text to preserve every digit. Thumbnails are excluded.
 The file is created on your device and survives bookmark removal or uninstall.
 

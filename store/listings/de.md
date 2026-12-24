@@ -16,4 +16,6 @@ Während des Ladens bleibt das Datum ausgeblendet. Ein Hinweis auf ein fehlendes
 
 Die Erweiterung funktioniert unter `www.facebook.com/reel/<id>`. Einstellungen bleiben im lokalen Browserspeicher. Mit Reel speichern sicherst du den Link und verfügbare Details lokal. Unter Gespeicherte Reels kannst du den Link öffnen oder entfernen. Kein zusätzliches Konto, kein eigener Server, keine Nutzungsanalyse und keine zusätzlichen Anfragen an Facebook.
 
+Du kannst deine gespeicherten Reels auch offline als Excel-Datei (.xls) exportieren. Der Dateiname enthält das Exportdatum. Verfügbare Laufzeiten werden auf ganze Sekunden gerundet.
+
 Unabhängige Erweiterung, nicht mit Meta oder Facebook verbunden.

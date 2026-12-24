@@ -1,6 +1,6 @@
 import { utils, writeFile, type CellObject } from 'xlsx';
 import type { SavedReel } from './saved-reels';
-import { translations } from './i18n';
+import { resolveLocale, translations } from './i18n';
 import { popupText } from './popup-messages';
 
 // Use typed cells for untrusted text, long IDs and links, never Excel formulas.
@@ -10,6 +10,14 @@ function link(url: string): CellObject {
 
 export function exportReels(items: SavedReel[]) {
   const text = translations();
+  // Keep the browser's local day and date order, replacing path separators.
+  const date = new Intl.DateTimeFormat(resolveLocale().locale, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+    .format(new Date())
+    .replaceAll('/', '-');
   const headers = [
     text.creator,
     'Reel',
@@ -33,7 +41,7 @@ export function exportReels(items: SavedReel[]) {
         link(item.url),
         new Date(item.savedAt),
         item.authorUrl ? link(item.authorUrl) : undefined,
-        item.duration,
+        item.duration === undefined ? undefined : Math.round(item.duration),
         item.likes,
         item.reactions,
         item.comments,
@@ -50,5 +58,5 @@ export function exportReels(items: SavedReel[]) {
       start === 0 ? text.library : text.library + ' ' + (start / perSheet + 1),
     );
   }
-  writeFile(book, 'reels.xls', { bookType: 'biff8' });
+  writeFile(book, `reels-${date}.xls`, { bookType: 'biff8' });
 }

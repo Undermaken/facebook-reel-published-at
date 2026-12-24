@@ -16,4 +16,6 @@ Durante il caricamento la data rimane nascosta. L'indicazione di data assente ap
 
 Funziona su `www.facebook.com/reel/<id>`. Le preferenze restano nella memoria locale del browser. Con Salva Reel conservi il link e i dettagli disponibili sul dispositivo. Puoi riaprirlo o rimuoverlo da Reel salvati. Nessun account separato, backend, analisi d'uso o richiesta aggiuntiva a Facebook.
 
+Da Reel salvati puoi esportare la lista in Excel (.xls) anche offline. Il nome del file include la data dell’esportazione e le durate disponibili sono arrotondate al secondo più vicino.
+
 Estensione indipendente, non affiliata a Meta o Facebook.

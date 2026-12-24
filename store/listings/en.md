@@ -16,4 +16,6 @@ The date stays hidden while loading. It reports an unavailable date only when th
 
 It works on `www.facebook.com/reel/<id>`. Appearance preferences stay in local browser storage. Select Save Reel to keep a local link and available details. Open or remove bookmarks in Saved Reels. The extension has no separate account, backend, analytics, or extra Facebook requests.
 
+Export your Saved Reels to Excel (.xls) even when offline. The file name includes the export date, and available durations are rounded to the nearest second.
+
 Independent extension. Not affiliated with Meta or Facebook.

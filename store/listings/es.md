@@ -16,4 +16,6 @@ La fecha permanece oculta durante la carga. El aviso de fecha no disponible solo
 
 Funciona en `www.facebook.com/reel/<id>`. Las preferencias se guardan localmente en el navegador. Pulsa Guardar Reel para conservar el enlace y los datos disponibles. Puedes abrirlo o eliminarlo en Reels guardados. Sin cuenta adicional, servidor propio, análisis de uso ni solicitudes adicionales a Facebook.
 
+En Reels guardados puedes exportar la lista a Excel (.xls) incluso sin conexión. El nombre del archivo incluye la fecha de exportación y las duraciones disponibles se redondean al segundo más cercano.
+
 Extensión independiente, no afiliada a Meta ni a Facebook.

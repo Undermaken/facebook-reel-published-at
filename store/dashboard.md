@@ -50,8 +50,9 @@ Replace `PUBLIC_REEL_URL_WITH_VISIBLE_DATE` with a real public Reel that the ext
 3. Open the extension popup. Select Top center, Below the Reel, and Below the creator. The date moves without a page reload.
 4. Change the text or background color. The open Reel updates.
 5. Enable Show time elapsed. Enable Show AI badge only on a Reel that Facebook explicitly marks as AI-generated.
-6. Select Save Reel, open Saved Reels, reopen the link in a new tab, then remove the bookmark and confirm.
-7. Disable Show date to hide the label. Some Reels do not provide usable publication metadata, so please use the supplied test URL for the primary check.
+6. Select Save Reel, open Saved Reels and choose Export to Excel (.xls). Check the local export date in the filename and whole seconds for any available durations. The file is generated locally.
+7. Reopen the link in a new tab, then remove the bookmark and confirm.
+8. Disable Show date to hide the label. Some Reels do not provide usable publication metadata, so please use the supplied test URL for the primary check.
 ```
 
 If Facebook requires a login to reach the test Reel, provide reviewer-only credentials in the dashboard's Test instructions tab, not in Git or the public description.

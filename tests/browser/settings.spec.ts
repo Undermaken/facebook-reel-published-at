@@ -900,10 +900,12 @@ test('exports a local XLS with typed identifiers, dates, links and optional metr
   await expect(button).toBeInViewport({ ratio: 1 });
   await popup.screenshot({ path: test.info().outputPath('library-export.png') });
   await context.setOffline(true);
+  // Rome has already crossed midnight, even though the UTC date is still March 23.
+  await popup.clock.setFixedTime(new Date('2026-03-23T23:30:00Z'));
   const download = popup.waitForEvent('download', { timeout: 5000 });
   await button.click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('reels.xls');
+  expect(file.suggestedFilename()).toBe('reels-24-03-2026.xls');
   const bytes = await readFile(await file.path());
   expect(bytes.subarray(0, 8).toString('hex')).toBe('d0cf11e0a1b11ae1');
   const book = read(bytes);
@@ -915,7 +917,7 @@ test('exports a local XLS with typed identifiers, dates, links and optional metr
     url,
     expect.any(Number),
     authorUrl,
-    12.5,
+    13,
     0,
     4,
     null,
@@ -938,4 +940,28 @@ test('exports a local XLS with typed identifiers, dates, links and optional metr
   expect(sheet['B2'].l?.Target).toBe(url);
   expect(sheet['C2'].w).toBe('2026-01-10 10:30:00');
   expect(sheet['D2'].l?.Target).toBe(authorUrl);
+});
+
+test('uses the US local export date and rounds durations down below half a second', async () => {
+  await openExtension('en-US', 'America/New_York');
+  const popup = await openPopup();
+  await popup.clock.setFixedTime(new Date('2026-03-23T23:30:00Z'));
+  await popup.evaluate(() =>
+    chrome.storage.local.set({
+      'savedReel:42': {
+        videoId: '42',
+        author: 'Creator',
+        url: 'https://www.facebook.com/reel/42/',
+        savedAt: Date.UTC(2026, 0, 10),
+        duration: 12.49,
+      },
+    }),
+  );
+  await popup.locator('#saved-tab').click();
+  const download = popup.waitForEvent('download', { timeout: 5000 });
+  await popup.locator('#export-xls').click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('reels-03-23-2026.xls');
+  const workbook = read(await readFile(await file.path()));
+  expect(workbook.Sheets['Saved Reels']!['E2']).toMatchObject({ t: 'n', v: 12 });
 });
