@@ -78,6 +78,8 @@ test('the interactive popup saves appearance and relative age across openings', 
     .toEqual({
       appearance: {
         position: 'top',
+        showSaveButton: true,
+        savePosition: 'top',
         textColor: '#ffcc00',
         fontSize: 18,
         backgroundColor: '#123456',
@@ -144,6 +146,60 @@ test('places the date at the top or outside the bottom and restores the player',
   await page.evaluate(() => history.pushState({}, '', '/watch/'));
   await expect(badge).toHaveCount(0);
   expect((await video.boundingBox())!.height).toBeCloseTo(before.height, 0);
+});
+
+test('upgrades a responsive date-only tab when the popup opens without reloading Facebook', async () => {
+  await openExtension();
+  const setup = await openPopup();
+  await setup.locator('[data-position="bottom"]').click();
+  const badge = page.locator('[data-fb-reel-date]');
+  const save = page.locator('[data-fb-reel-save]');
+  await expect(badge).toHaveAttribute('data-position', 'bottom');
+  await setup.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: 'https://www.facebook.com/reel/*' });
+    await chrome.scripting.executeScript({
+      target: { tabId: tab!.id! },
+      world: 'ISOLATED',
+      func: () => {
+        // Simulate the old controller that can draw a date and still answers pings.
+        const takeover = 'facebook-reel-date/controller-start';
+        const date = document.querySelector('[data-fb-reel-date]')!;
+        document.dispatchEvent(new CustomEvent(takeover, { detail: 'legacy' }));
+        document.body.append(date);
+        const legacy = (
+          message: unknown,
+          _: chrome.runtime.MessageSender,
+          reply: (value: string) => void,
+        ) => {
+          if (message === 'facebook-reel-date/ping') reply('ready');
+        };
+        chrome.runtime.onMessage.addListener(legacy);
+        document.addEventListener(
+          takeover,
+          () => {
+            chrome.runtime.onMessage.removeListener(legacy);
+            date.remove();
+          },
+          { once: true },
+        );
+      },
+    });
+  });
+  await setup.close();
+  await expect(badge).toBeVisible();
+  await expect(save).toHaveCount(0);
+  const popup = await openPopup();
+  const button = save.getByRole('button', { name: 'Salva Reel' });
+  await expect(button).toBeVisible();
+  await popup.locator('#save-control').click();
+  for (const position of ['author', 'bottom', 'top']) {
+    await popup.locator(`[data-position="${position}"]`).click();
+    await expect(save).toHaveAttribute('data-position', position);
+    await expect(badge).toHaveAttribute('data-position', 'bottom');
+    await button.click({ trial: true });
+  }
+  await button.click();
+  await expect(save.getByRole('button')).toHaveText('Salvato');
 });
 
 test('moves the label in a tab that stayed open while the extension restarted', async () => {
@@ -495,4 +551,236 @@ test('uses the browser timezone rather than forcing Italian time', async () => {
     'title',
     /GMT|UTC/,
   );
+});
+
+test('saves a local frame and metadata, opens a new tab and confirms removal', async () => {
+  const publication = story();
+  Object.assign(publication.attachments[0]!.media, {
+    playable_duration_in_ms: 17589,
+    video_view_count: 427,
+    feedback: {
+      likers: { count: 0 },
+      unified_reactors: { count: 20 },
+      total_comment_count: 155,
+    },
+  });
+  await openExtension('it-IT', 'Europe/Rome', publication);
+  let popup = await openPopup();
+  await expect(popup.locator('#saved-tab')).toHaveText('Reel salvati (0)');
+  await popup.locator('#saved-tab').click();
+  await expect(popup.locator('#empty')).toBeVisible();
+  const button = page.locator('[data-fb-reel-save] button');
+  await expect(button).toHaveText('Salva Reel');
+  await page.evaluate(async () => {
+    const video = document.querySelector('video')!;
+    const canvas = document.createElement('canvas');
+    canvas.width = 180;
+    canvas.height = 320;
+    const ctx = canvas.getContext('2d')!;
+    const gradient = ctx.createLinearGradient(0, 0, 180, 320);
+    gradient.addColorStop(0, '#1c9da7');
+    gradient.addColorStop(1, '#153569');
+    video.muted = true;
+    video.srcObject = canvas.captureStream(10);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 180, 320);
+    ctx.fillStyle = '#ffcb73';
+    ctx.beginPath();
+    ctx.arc(90, 136, 39, 0, 2 * Math.PI);
+    ctx.fill();
+    await video.play();
+  });
+  await button.click();
+  await expect(page.getByRole('status')).toHaveText('Reel salvato su questo dispositivo');
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveText('Salvato');
+  await expect(popup.locator('#saved-list li')).toHaveCount(1);
+  await expect(popup.locator('#saved-tab')).toHaveText('Reel salvati (1)');
+  await popup.close();
+  await page.reload();
+  await expect(button).toBeDisabled();
+  popup = await openPopup();
+  await expect(popup.locator('#saved-tab')).toHaveText('Reel salvati (1)');
+  await popup.locator('#saved-tab').click();
+  const item = popup.locator('#saved-list li');
+  await expect(item.locator('img')).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await expect(item.locator('time')).toContainText('Salvato il');
+  await expect(item).toContainText('0:18');
+  await expect(item).toContainText('Mi piace 0');
+  await expect(item).toContainText('Commenti 155');
+  await expect(item).toContainText('Visualizzazioni 427');
+  await expect(item.locator('.author-name')).toHaveAttribute(
+    'href',
+    'https://www.facebook.com/profile.php?id=10001',
+  );
+  await popup.screenshot({ path: test.info().outputPath('saved-it.png') });
+  const newPage = context.waitForEvent('page');
+  await item.locator('.actions a').click();
+  const opened = await newPage;
+  await expect(opened).toHaveURL(page.url());
+  await expect(opened.locator('[data-fb-reel-save] button')).toBeDisabled();
+  await item.getByRole('button').click();
+  await expect(popup.getByRole('dialog')).toBeVisible();
+  await popup.getByRole('button', { name: 'Annulla' }).click();
+  await expect(item).toHaveCount(1);
+  await expect(popup.locator('#saved-tab')).toHaveText('Reel salvati (1)');
+  await item.getByRole('button').click();
+  await popup.getByRole('dialog').getByRole('button', { name: 'Rimuovi' }).click();
+  await expect(popup.locator('#empty')).toBeVisible();
+  await expect(popup.locator('#saved-tab')).toHaveText('Reel salvati (0)');
+  await expect(button).toBeEnabled();
+  await expect(opened.locator('[data-fb-reel-save] button')).toBeEnabled();
+});
+
+test('moves the save button independently and saves undated Reels in reverse order', async () => {
+  await openExtension();
+  const popup = await openPopup();
+  const host = page.locator('[data-fb-reel-save]');
+  const button = host.locator('button');
+  await popup.locator('#save-control').click();
+  await popup.locator('[data-position=author]').click();
+  await expect(host).toHaveAttribute('data-position', 'author');
+  await expect(
+    page.locator('[data-fb-reel-date] + [data-fb-reel-save-slot]'),
+  ).toHaveCount(1);
+  const date = (await page.locator('[data-fb-reel-date]').boundingBox())!;
+  expect((await button.boundingBox())!.y).toBeGreaterThan(date.y + date.height);
+  await popup.locator('[data-position=bottom]').click();
+  await expect(host).toHaveAttribute('data-position', 'bottom');
+  await expect(page.locator('[data-fb-reel-date]')).toHaveAttribute(
+    'data-position',
+    'author',
+  );
+  await popup.locator('#date-control').click();
+  await popup.locator('[data-position=bottom]').click();
+  await expect(page.locator('[data-fb-reel-date]')).toHaveAttribute(
+    'data-position',
+    'bottom',
+  );
+  const label = (await page.locator('[data-fb-reel-date]').boundingBox())!;
+  const save = (await button.boundingBox())!;
+  expect(save.y).toBeGreaterThan(label.y + label.height);
+  expect(save.y + save.height).toBeLessThan(720);
+  await popup.locator('#show-date').uncheck();
+  await expect(page.locator('[data-fb-reel-date]')).toHaveCount(0);
+  await button.click();
+  await expect(button).toBeDisabled();
+  await page.evaluate(
+    (body) => {
+      history.pushState({}, '', '/reel/999/?ref=test');
+      document.body.innerHTML = body;
+    },
+    viewer('Secondo autore', 'second'),
+  );
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(button).toBeDisabled();
+  await popup.locator('#show-save').uncheck();
+  await expect(host).toHaveCount(0);
+  await expect(popup.locator('#saved-tab')).toHaveText('Reel salvati (2)');
+  await popup.locator('#saved-tab').click();
+  const rows = popup.locator('#saved-list li');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Secondo autore');
+  await expect(rows.first().locator('p')).toHaveCount(0);
+  await expect(rows.first()).not.toContainText('—');
+  await expect(rows.first().locator('.actions a')).toHaveAttribute(
+    'href',
+    'https://www.facebook.com/reel/999/',
+  );
+  await popup.locator('#settings-tab').click();
+  await popup.locator('#show-save').check();
+  await expect(button).toBeDisabled();
+});
+
+test('uses explicit player counts and keeps total reactions separate from likes', async () => {
+  await openExtension();
+  const popup = await openPopup();
+  await page.evaluate(() => {
+    document
+      .querySelector('.player')!
+      .insertAdjacentHTML(
+        'beforeend',
+        '<span aria-label="4.971 commenti">4.971</span><span hidden aria-label="921 likes">921</span><span aria-label="1.2K likes">1.2K</span><span aria-label="5.002 visualizzazioni">5.002</span>',
+      );
+  });
+  await page.route('https://www.facebook.com/api/graphql/', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: {
+          video_id: '5532624203628819',
+          fb_reel_react_button: {
+            story: { feedback: { unified_reactors: { count: 345 } } },
+          },
+          length_in_second: 67,
+        },
+      }),
+    }),
+  );
+  await expect(page.locator('[data-fb-reel-save] button')).toBeVisible();
+  const delivered = page.waitForEvent(
+    'console',
+    (message) =>
+      message.text().includes('records_received') &&
+      message.text().includes('"activeMatches":1'),
+  );
+  await page.evaluate(async () => {
+    await (await fetch('/api/graphql/')).text();
+  });
+  await delivered;
+  await page.locator('[data-fb-reel-save] button').click();
+  await popup.locator('#saved-tab').click();
+  const row = popup.locator('#saved-list li');
+  await expect(row).toContainText('Reazioni 345');
+  await expect(row).not.toContainText('Mi piace');
+  await expect(row).toContainText(
+    'Commenti ' + new Intl.NumberFormat('it-IT').format(4971),
+  );
+  await expect(row).toContainText(
+    'Visualizzazioni ' + new Intl.NumberFormat('it-IT').format(5002),
+  );
+  await expect(row).toContainText('1:07');
+});
+
+test('keeps the entire save button clickable under an author in a clipped footer', async () => {
+  await openExtension();
+  await page.addStyleTag({
+    content:
+      '.author-row{max-height:40px;overflow:hidden;align-items:flex-start;transform:translateZ(0)} .footer{bottom:22px} .footer p{display:none}',
+  });
+  await page.locator('.player').evaluate((node) => {
+    node.insertAdjacentHTML('beforeend', '<button aria-label="Commenta">0</button>');
+  });
+  const popup = await openPopup();
+  await popup.locator('[data-position=top]').click();
+  await popup.locator('#save-control').click();
+  await popup.locator('[data-position=author]').click();
+  await expect(popup.locator('.save-sample svg')).toBeVisible();
+  const host = page.locator('[data-fb-reel-save]');
+  await expect(host).toHaveAttribute('data-position', 'author');
+  const button = host.locator('button');
+  await expect(button.locator('svg')).toBeVisible();
+  const name = (await page.locator('.author h2').boundingBox())!;
+  const bounds = (await button.boundingBox())!;
+  const row = (await page.locator('.author-row').boundingBox())!;
+  expect(bounds.y).toBeGreaterThan(name.y + name.height);
+  expect(bounds.y + bounds.height).toBeGreaterThan(row.y + row.height);
+  await page.screenshot({ path: test.info().outputPath('author-save.png') });
+  await button.click({ position: { x: bounds.width / 2, y: bounds.height - 2 } });
+  await expect(button).toHaveText('Salvato');
+  // When the progress bar leaves no space below, the button goes above the name.
+  await page.addStyleTag({ content: '.footer { bottom: 1px; }' });
+  await expect
+    .poll(async () => {
+      const current = (await button.boundingBox())!;
+      const heading = (await page.locator('.author h2').boundingBox())!;
+      return current.y + current.height < heading.y;
+    })
+    .toBe(true);
+  await popup.locator('#saved-tab').click();
+  await expect(popup.locator('#saved-list li p')).toHaveText('Commenti 0');
+  await page.evaluate(() => history.pushState({}, '', '/watch/'));
+  await expect(host).toHaveCount(0);
+  await expect(page.locator('[data-fb-reel-save-slot]')).toHaveCount(0);
 });

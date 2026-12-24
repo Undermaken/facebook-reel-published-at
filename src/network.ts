@@ -1,5 +1,6 @@
 import {
   extractRecords,
+  withoutAbsence,
   FACEBOOK_ORIGIN,
   getReelId,
   JsonFrames,
@@ -59,12 +60,7 @@ export function observeNetwork(emit: (records: ReelRecord[]) => void): () => voi
       state.failed ||= envelope.failed;
       const records = extractRecords(frame, true);
       state.records.add(records);
-      const immediate = records.flatMap((record) => {
-        if (!record.dateUnavailable) return [record];
-        return record.aiGenerated === undefined
-          ? []
-          : [{ videoId: record.videoId, aiGenerated: record.aiGenerated }];
-      });
+      const immediate = records.flatMap((record) => withoutAbsence(record) ?? []);
       if (immediate.length) emit(immediate);
     }
   };

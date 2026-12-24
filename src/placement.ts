@@ -1,5 +1,3 @@
-import type { Position } from './settings';
-
 export class Placement {
   private resized: {
     element: HTMLElement;
@@ -19,15 +17,17 @@ export class Placement {
   }
 
   update(
-    badge: HTMLElement,
+    elements: HTMLElement[],
     video: HTMLVideoElement,
     container: HTMLElement,
-    position: Position,
   ): boolean {
     this.restore();
-    if (position === 'author') return true;
-    badge.style.cssText =
-      'position:fixed;z-index:2147483646;transform:translateX(-50%);width:max-content;text-align:center;pointer-events:none;';
+    const fixed = elements.filter((element) => element.dataset.position !== 'author');
+    if (!fixed.length) return true;
+    const bottom = fixed.filter((element) => element.dataset.position === 'bottom');
+    for (const element of fixed)
+      element.style.cssText =
+        'position:fixed;z-index:2147483646;transform:translateX(-50%);width:max-content;text-align:center;pointer-events:none;margin:0;';
     const baseline = video.getBoundingClientRect();
     const computed = getComputedStyle(container);
     const scales =
@@ -40,12 +40,24 @@ export class Placement {
     let factor = 1;
     for (let attempt = 0; attempt < 5; attempt++) {
       const rect = video.getBoundingClientRect();
-      badge.style.maxWidth = `${Math.max(80, Math.min(480, rect.width - 20, innerWidth - 16))}px`;
-      const height = badge.getBoundingClientRect().height;
+      for (const element of fixed)
+        element.style.maxWidth = `${Math.max(80, Math.min(480, rect.width - 20, innerWidth - 16))}px`;
+      const height = bottom.reduce(
+        (sum, element) => sum + element.getBoundingClientRect().height + 5,
+        -5,
+      );
       const overflow = rect.bottom + 8 + height - (innerHeight - 8);
-      if (position !== 'bottom' || overflow <= 0.5) {
-        badge.style.left = `${rect.left + rect.width / 2}px`;
-        badge.style.top = `${position === 'top' ? Math.max(8, rect.top + 12) : rect.bottom + 8}px`;
+      if (!bottom.length || overflow <= 0.5) {
+        let topY = Math.max(8, rect.top + 12);
+        let bottomY = rect.bottom + 8;
+        for (const element of fixed) {
+          const top = element.dataset.position === 'top';
+          element.style.left = `${rect.left + rect.width / 2}px`;
+          element.style.top = `${top ? topY : bottomY}px`;
+          const step = element.getBoundingClientRect().height + 5;
+          if (top) topY += step;
+          else bottomY += step;
+        }
         return true;
       }
       if (bottomGain <= 0 || !Number.isFinite(scaleX + scaleY)) break;
@@ -67,6 +79,14 @@ export class Placement {
       this.resized.applied = container.style.getPropertyValue('scale');
     }
     this.restore();
+    // Avoid a remove/reinsert loop when the available viewport is too small.
+    for (const element of bottom) element.style.visibility = 'hidden';
+    if (bottom.length)
+      this.update(
+        fixed.filter((element) => element.dataset.position === 'top'),
+        video,
+        container,
+      );
     return false;
   }
 }

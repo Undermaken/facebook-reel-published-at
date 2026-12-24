@@ -47,6 +47,14 @@ test('reads bootstrap JSON and places one Italian date below the author', async 
   await page.screenshot({ path: test.info().outputPath('reel-date.png') });
 });
 
+// Preferences load asynchronously. Send synthetic GraphQL traffic only after
+// the extension has enabled observation for this route.
+async function waitForObservation() {
+  await page.waitForFunction(() =>
+    Function.prototype.toString.call(window.fetch).includes('Reflect.apply'),
+  );
+}
+
 test('logs a persistent missing date once without exposing GraphQL data', async () => {
   const warnings: string[] = [];
   page.on('console', (message) => {
@@ -71,6 +79,7 @@ test('logs a failed GraphQL inspection without changing the page request', async
       warnings.push(message.text());
   });
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   const received = await page.evaluate(async () => {
     Response.prototype.clone = () => {
       throw new Error('test clone failure');
@@ -87,6 +96,7 @@ test('logs a failed GraphQL inspection without changing the page request', async
 
 test('observes fetch without consuming or changing the response', async () => {
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   const received = await page.evaluate(async () =>
     (await fetch('/api/graphql/', { method: 'POST' })).text(),
   );
@@ -116,6 +126,7 @@ test('validates network data under a CSP that forbids runtime code generation', 
     }),
   );
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   await page.evaluate(async () => {
     await fetch('/api/graphql/');
   });
@@ -125,6 +136,7 @@ test('validates network data under a CSP that forbids runtime code generation', 
 
 test('observes both text and JSON XMLHttpRequest responses', async () => {
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   const received = await page.evaluate(
     () =>
       new Promise<string>((resolve, reject) => {
@@ -169,6 +181,7 @@ test('activates on SPA entry, handles delayed DOM and removes the date on exit',
   });
   await expect(page.locator('[data-fb-reel-date]')).toHaveCount(0);
   await page.evaluate(() => history.pushState({}, '', '/reel/5532624203628819/'));
+  await waitForObservation();
   await page.evaluate(async () => {
     await fetch('/api/graphql/');
   });
@@ -185,6 +198,7 @@ test('activates on SPA entry, handles delayed DOM and removes the date on exit',
 
 test('does not attach a new Reel date to the previous player during transitions', async () => {
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   await page.evaluate(async () => {
     await fetch('/api/graphql/');
   });
@@ -226,6 +240,7 @@ test('rejects a video directly linked to another Reel', async () => {
 
 test('ignores non-GraphQL traffic and malformed bridge payloads', async () => {
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   await page.evaluate(() => {
     window.postMessage(
       {
@@ -256,6 +271,7 @@ test('ignores non-GraphQL traffic and malformed bridge payloads', async () => {
 test('binds the previous player even when its publication date is missing', async () => {
   response = JSON.stringify({ data: story('3720001698147023', 1792357922) });
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   await page.evaluate(async () => {
     await fetch('/api/graphql/');
   });
@@ -275,6 +291,7 @@ test('binds the previous player even when its publication date is missing', asyn
 
 test('opening and abandoning XHRs does not prevent subsequent observation', async () => {
   await page.goto('https://www.facebook.com/reel/5532624203628819/');
+  await waitForObservation();
   const received = await page.evaluate(() => {
     for (let i = 0; i < 20; i++) {
       const xhr = new XMLHttpRequest();
@@ -326,6 +343,7 @@ test('restores native hooks when Facebook bypasses the wrapped history methods',
   await page.goto('https://www.facebook.com/');
   const originalFetch = await page.evaluateHandle(() => window.fetch);
   await page.evaluate(() => history.pushState({}, '', '/reel/5532624203628819/'));
+  await waitForObservation();
   await page.evaluate(async () => {
     await fetch('/api/graphql/');
   });

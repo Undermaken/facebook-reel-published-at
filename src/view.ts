@@ -1,6 +1,7 @@
 import { getReelId, type ReelRecord } from './data';
 import { createLabel } from './label';
 import { resolveLocale } from './i18n';
+import { SaveButton } from './save-button';
 import { Placement } from './placement';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import type { DiagnosticStatus } from './diagnostics';
@@ -74,20 +75,22 @@ export function findHeading(): {
 export class DateView {
   private badge: HTMLElement | null = null;
   private identity = new WeakMap<HTMLVideoElement, { id: string; signature: string }>();
+  private save: SaveButton | null = null;
   private placement = new Placement();
+
+  constructor(private readonly getRecord: (id: string) => ReelRecord | null) {}
 
   clear(): void {
     this.badge?.remove();
     this.badge = null;
     this.placement.restore();
+    this.save?.dispose();
+    this.save = null;
   }
 
-  render(
-    record: ReelRecord | null,
-    settings: Settings = DEFAULT_SETTINGS,
-  ): DiagnosticStatus {
+  render(settings: Settings = DEFAULT_SETTINGS): DiagnosticStatus {
     const routeId = getReelId(location.href);
-    if (!routeId || !settings.showDate) {
+    if (!routeId || (!settings.showDate && !settings.showSaveButton)) {
       this.clear();
       return 'inactive';
     }
@@ -119,52 +122,75 @@ export class DateView {
       return 'stale_player';
     }
     this.identity.set(video, { id: routeId, signature });
+    const link = heading.querySelector<HTMLAnchorElement>('a[href]')!;
     if (
-      !record ||
-      record.videoId !== routeId ||
-      (record.publishTime === undefined && !record.dateUnavailable)
+      this.save &&
+      (!settings.showSaveButton ||
+        this.save.id !== routeId ||
+        this.save.video !== video ||
+        this.save.link !== link ||
+        this.save.container !== container)
     ) {
-      this.clear();
-      return 'metadata_missing';
+      this.save.dispose();
+      this.save = null;
     }
-    const key = JSON.stringify([
-      record.videoId,
-      record.publishTime,
-      record.dateUnavailable,
-      record.aiGenerated,
-      settings,
-      resolveLocale().locale,
-      settings.showRelative ? Math.floor(Date.now() / 60_000) : 0,
-    ]);
+    const record = this.getRecord(routeId);
+    const elements: HTMLElement[] = [];
     if (
-      this.badge?.isConnected &&
-      this.badge.dataset.fbReelDate === key &&
-      (settings.position !== 'author' || this.badge.previousElementSibling === heading)
+      settings.showDate &&
+      record?.videoId === routeId &&
+      (record.publishTime !== undefined || record.dateUnavailable)
     ) {
-      if (!this.placement.update(this.badge, video, container, settings.position)) {
-        this.clear();
-        return 'placement_failed';
+      const key = JSON.stringify([
+        record.videoId,
+        record.publishTime,
+        record.dateUnavailable,
+        record.aiGenerated,
+        settings,
+        resolveLocale().locale,
+        settings.showRelative ? Math.floor(Date.now() / 60_000) : 0,
+      ]);
+      if (!this.badge || this.badge.dataset.fbReelDate !== key) {
+        document.querySelectorAll(BADGE).forEach((element) => element.remove());
+        this.badge = createLabel(
+          record.publishTime,
+          settings,
+          1,
+          record.aiGenerated === true,
+        );
+        this.badge.dataset.fbReelDate = key;
+        this.badge.dataset.position = settings.position;
+        this.badge.style.cssText =
+          'display:block;max-width:340px;margin-top:4px;line-height:1.4;';
       }
-      return 'shown';
+      elements.push(this.badge);
+    } else {
+      this.badge?.remove();
+      this.badge = null;
     }
-    this.clear();
-    document.querySelectorAll(BADGE).forEach((element) => element.remove());
-    const badge = createLabel(
-      record.publishTime,
-      settings,
-      1,
-      record.aiGenerated === true,
-    );
-    badge.dataset.fbReelDate = key;
-    badge.dataset.position = settings.position;
-    badge.style.cssText = 'display:block;max-width:340px;margin-top:4px;line-height:1.4;';
-    if (settings.position === 'author') heading.after(badge);
-    else document.body.append(badge);
-    this.badge = badge;
-    if (!this.placement.update(badge, video, container, settings.position)) {
-      this.clear();
-      return 'placement_failed';
+    let anchor = heading;
+    if (this.badge) {
+      if (settings.position === 'author') {
+        if (this.badge.previousElementSibling !== heading) heading.after(this.badge);
+        anchor = this.badge;
+      } else if (this.badge.parentElement !== document.body)
+        document.body.append(this.badge);
     }
-    return 'shown';
+    if (settings.showSaveButton) {
+      this.save ??= new SaveButton(routeId, video, link, container, this.getRecord);
+      const { host, authorSlot } = this.save;
+      host.dataset.position = settings.savePosition;
+      if (host.parentElement !== document.body) document.body.append(host);
+      if (settings.savePosition === 'author') {
+        if (authorSlot.previousElementSibling !== anchor) anchor.after(authorSlot);
+      } else {
+        authorSlot.remove();
+        elements.push(host);
+      }
+    }
+    const placed = this.placement.update(elements, video, container);
+    if (settings.savePosition === 'author') this.save?.placeByAuthor(heading);
+    if (!placed) return 'placement_failed';
+    return !settings.showDate ? 'inactive' : this.badge ? 'shown' : 'metadata_missing';
   }
 }

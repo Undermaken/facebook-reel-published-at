@@ -4,6 +4,7 @@ import {
   storySchema,
   trackingSchema,
   type FacebookStory,
+  type Metrics,
   type ReelRecord,
 } from './schemas';
 export type { ReelRecord } from './schemas';
@@ -14,7 +15,7 @@ export const MAX_RECORDS = 64;
 
 function recordFromStory(node: FacebookStory): ReelRecord | null {
   const aiGenerated = node.ai_generated_detected_info?.was_detected_as_ai_generated;
-  if (node.tracking === undefined && aiGenerated === undefined) return null;
+
   const identities = [
     node,
     node.video,
@@ -36,14 +37,48 @@ function recordFromStory(node: FacebookStory): ReelRecord | null {
   if (ids.size !== 1) return null;
   const videoId = ids.values().next().value!;
   const publication = publicationFromTracking(node.tracking, owners);
+  const metrics: Metrics = {};
+  for (const media of identities) {
+    if (!media) continue;
+    const duration =
+      media.playable_duration_in_ms !== undefined
+        ? media.playable_duration_in_ms / 1000
+        : media.length_in_second;
+    const feedback = media.feedback;
+    const views =
+      media.video_view_count ?? media.view_count ?? feedback?.video_view_count;
+    const likes = media.like_count ?? feedback?.like_count ?? feedback?.likers?.count;
+    const reactions = feedback?.unified_reactors?.count;
+    if (duration !== undefined) metrics.duration = duration;
+    if (views !== undefined) metrics.views = views;
+    if (likes !== undefined) metrics.likes = likes;
+    if (reactions !== undefined) metrics.reactions = reactions;
+  }
+  const button = node.fb_reel_react_button?.story?.feedback;
+  const feedbacks = [
+    node.fb_reel_comment_button?.story?.feedback,
+    button,
+    ...identities.map((media) => media?.feedback),
+  ];
+  const comments =
+    feedbacks.find((item) => item?.total_comment_count !== undefined)
+      ?.total_comment_count ??
+    feedbacks.find((item) => item?.comment_count !== undefined)?.comment_count;
+  if (comments !== undefined) metrics.comments = comments;
+  if (button?.unified_reactors?.count !== undefined)
+    metrics.reactions = button.unified_reactors.count;
+  const likes = button?.like_count ?? button?.likers?.count;
+  if (likes !== undefined) metrics.likes = likes;
   if (
     !publication.publishTime &&
     !publication.dateUnavailable &&
-    aiGenerated === undefined
+    aiGenerated === undefined &&
+    !Object.keys(metrics).length
   )
     return null;
   return {
     videoId,
+    ...metrics,
     ...publication,
     ...(aiGenerated === undefined ? {} : { aiGenerated }),
   };
@@ -89,8 +124,10 @@ export function mergeRecords(
     previous?.aiGenerated === false || record.aiGenerated === false
       ? false
       : (record.aiGenerated ?? previous?.aiGenerated);
+  const combined = { ...previous, ...record };
+  delete combined.dateUnavailable;
   return {
-    videoId: record.videoId,
+    ...combined,
     ...(publishTime !== undefined
       ? { publishTime }
       : previous?.dateUnavailable || record.dateUnavailable
@@ -98,6 +135,13 @@ export function mergeRecords(
         : {}),
     ...(aiGenerated === undefined ? {} : { aiGenerated }),
   };
+}
+
+export function withoutAbsence(record: ReelRecord): ReelRecord | null {
+  if (!record.dateUnavailable) return record;
+  const partial = { ...record };
+  delete partial.dateUnavailable;
+  return Object.keys(partial).length > 1 ? partial : null;
 }
 
 export function extractRecords(
@@ -117,7 +161,13 @@ export function extractRecords(
     if (!container || seen.has(container)) continue;
     seen.add(container);
     const node =
-      'tracking' in container || 'ai_generated_detected_info' in container
+      'tracking' in container ||
+      'ai_generated_detected_info' in container ||
+      'attachments' in container ||
+      'video_id' in container ||
+      'fb_reel_react_button' in container ||
+      'fb_reel_comment_button' in container ||
+      ('__typename' in container && container.__typename === 'Video')
         ? storySchema.safeParse(container).data
         : undefined;
     const envelope = readEnvelope(container);
@@ -127,10 +177,7 @@ export function extractRecords(
       (!(includePendingAbsence && entry.depth === 0) && envelope.pending);
     let record = node ? recordFromStory(node) : null;
     if (record?.dateUnavailable && incomplete) {
-      record =
-        record.aiGenerated === undefined
-          ? null
-          : { videoId: record.videoId, aiGenerated: record.aiGenerated };
+      record = withoutAbsence(record);
     }
     if (record && (found.has(record.videoId) || found.size < MAX_RECORDS)) {
       found.set(record.videoId, mergeRecords(found.get(record.videoId), record));

@@ -5,8 +5,11 @@ const colorSchema = z
   .string()
   .regex(/^#[0-9a-f]{6}$/i)
   .toLowerCase();
+const position = z.enum(['author', 'top', 'bottom']);
 const settingsSchema = z.object({
-  position: z.enum(['author', 'top', 'bottom']).catch('author'),
+  position: position.catch('author'),
+  savePosition: position.catch('top'),
+  showSaveButton: z.boolean().catch(true),
   textColor: colorSchema.catch('#ffffff'),
   fontSize: z.int().min(10).max(24).catch(12),
   backgroundColor: colorSchema.catch('#111827'),

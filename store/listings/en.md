@@ -4,7 +4,7 @@
 
 **Name from manifest:** Facebook Reel dates
 
-**Short description from manifest:** Show publication dates on Facebook Reels, with your preferred position and appearance.
+**Short description from manifest:** See when Facebook Reels were published and save links to your favorites on this device.
 
 ## Detailed description
 
@@ -12,8 +12,8 @@ See the publication date and time beside the Facebook Reel you are watching. The
 
 Choose where the date appears: below the creator, at the top center of the Reel, or below the Reel. Set the text size, text color, background color, and border color. You can also show elapsed time and an AI badge when Facebook explicitly flags that Reel.
 
-The extension shows nothing while the date is loading. It reports an unavailable date only when the matching Reel's metadata explicitly says the date is absent. Some Reels do not provide usable publication metadata.
+The date stays hidden while loading. It reports an unavailable date only when the matching Reel's metadata explicitly says the date is absent. Some Reels do not provide usable publication metadata.
 
-It works on `www.facebook.com/reel/<id>`. Appearance preferences stay in local browser storage. Reel metadata stays in temporary memory. The extension has no separate account, backend, analytics, or extra Facebook requests.
+It works on `www.facebook.com/reel/<id>`. Appearance preferences stay in local browser storage. Select Save Reel to keep a local link and available details. Open or remove bookmarks in Saved Reels. The extension has no separate account, backend, analytics, or extra Facebook requests.
 
 Independent extension. Not affiliated with Meta or Facebook.

@@ -6,7 +6,17 @@ const timestampSchema = z.int().min(946684800).lt(4102444800);
 const optionalField = <T extends z.ZodType>(schema: T) =>
   schema.optional().catch(undefined);
 
-const reelFieldsSchema = z.object({
+const count = z.int().nonnegative();
+export const metricsSchema = z.object({
+  duration: z.number().positive().max(86400).optional(),
+  likes: count.optional(),
+  reactions: count.optional(),
+  views: count.optional(),
+  comments: count.optional(),
+});
+export type Metrics = z.infer<typeof metricsSchema>;
+
+const reelFieldsSchema = metricsSchema.extend({
   videoId: videoIdSchema,
   publishTime: timestampSchema.optional(),
   dateUnavailable: z.literal(true).optional(),
@@ -19,7 +29,12 @@ export const reelRecordSchema = reelFieldsSchema
     (record) =>
       record.publishTime !== undefined ||
       record.dateUnavailable ||
-      record.aiGenerated !== undefined,
+      record.aiGenerated !== undefined ||
+      record.duration !== undefined ||
+      record.likes !== undefined ||
+      record.reactions !== undefined ||
+      record.views !== undefined ||
+      record.comments !== undefined,
   )
   .transform(({ dateUnavailable, ...record }): ReelRecord =>
     record.publishTime === undefined && dateUnavailable
@@ -27,7 +42,22 @@ export const reelRecordSchema = reelFieldsSchema
       : record,
   );
 
+const counter = z.object({ count: optionalField(count) });
+const feedback = z.object({
+  total_comment_count: optionalField(count),
+  comment_count: optionalField(count),
+  like_count: optionalField(count),
+  likers: optionalField(counter),
+  unified_reactors: optionalField(counter),
+  video_view_count: optionalField(count),
+});
 const identitySchema = z.object({
+  playable_duration_in_ms: optionalField(z.number().positive().max(86400000)),
+  length_in_second: optionalField(metricsSchema.shape.duration),
+  video_view_count: optionalField(count),
+  view_count: optionalField(count),
+  like_count: optionalField(count),
+  feedback: optionalField(feedback),
   __typename: optionalField(z.string()),
   video_id: optionalField(videoIdSchema),
   id: optionalField(videoIdSchema),
@@ -37,8 +67,16 @@ const identitySchema = z.object({
 });
 const attachmentSchema = z.object({ media: optionalField(identitySchema) }).catch({});
 
+const reelAction = optionalField(
+  z.object({
+    story: optionalField(z.object({ feedback: optionalField(feedback) })),
+  }),
+);
+
 export const storySchema = identitySchema.extend({
   tracking: optionalField(z.string()),
+  fb_reel_react_button: reelAction,
+  fb_reel_comment_button: reelAction,
   video: optionalField(identitySchema),
   media: optionalField(identitySchema),
   attachments: optionalField(
