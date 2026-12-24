@@ -1,6 +1,6 @@
 # Privacy policy / Informativa sulla privacy / Política de privacidad / Datenschutzerklärung / Politique de confidentialité
 
-Last updated: 21 December 2026. This policy covers the Facebook Reel dates browser extension. Controller: Matteo Boschi. Contact: [mbmaken@hotmail.it](mailto:mbmaken@hotmail.it). A standalone [HTML version](privacy-policy.html) is also available.
+Last updated: 24 December 2026. This policy covers the Facebook Reel dates browser extension. Controller: Matteo Boschi. Contact: [mbmaken@hotmail.it](mailto:mbmaken@hotmail.it). A standalone [HTML version](privacy-policy.html) is also available.
 
 ## English
 
@@ -11,6 +11,8 @@ A GraphQL response can also describe suggested Reels. The extension parses it lo
 Automatic matching uses bounded memory in the browser tab. An entry expires 30 minutes after its latest observation; the cache is cleared when you leave Reel pages or close the tab. Reel addresses are saved only on request. Display preferences, including position, colors, text size, and optional labels, are stored on your device in `chrome.storage.local` until you remove the extension or clear its storage.
 
 Only when you click Save Reel does the extension store a bookmark in `chrome.storage.local`. It includes the Reel ID and link, save time, creator name and available profile link, thumbnail from the video, duration, likes, reactions, comment counts and views. Duration and counts may also enter the temporary cache. Bookmarks are shared across Facebook logins in the same browser profile. Remove a bookmark in Saved Reels and confirm, clear extension storage or uninstall the extension to delete it.
+
+Exporting creates an Excel file on your device. Deleting a bookmark or uninstalling the extension does not delete exported files. Rating and donation links open the Chrome Web Store, Buy Me a Coffee or Ko-fi only when you follow them. These sites have their own privacy policies. The extension sends them no bookmark data.
 
 The extension has no account, backend, analytics, advertising, or data sale. It does not send Reel metadata or preferences to the developer or other third parties. Facebook's own page requests continue under Facebook's policies. The extension uses data for its date and bookmark features and follows the Chrome Web Store User Data Policy's Limited Use requirements. You can turn off the display in settings and remove the extension in Chrome at any time.
 
@@ -24,6 +26,8 @@ Il riconoscimento automatico usa una memoria limitata nella scheda del browser. 
 
 Solo quando premi Salva Reel, l’estensione salva in `chrome.storage.local` l’ID e il link del Reel, la data e l’ora del salvataggio, il nome dell’autore e, se disponibili, il link al profilo, una miniatura tratta dal video, durata, Mi piace, reazioni, numero di commenti e visualizzazioni. Durata e conteggi possono anche entrare nella cache temporanea. La lista è condivisa tra gli account Facebook che usano lo stesso profilo del browser. Per eliminare una voce, scegli Rimuovi in Reel salvati e conferma. La cancellazione dei dati dell’estensione o la disinstallazione elimina l’intera lista.
 
+L’esportazione crea un file Excel sul dispositivo. Rimuovere un Reel o disinstallare l’estensione non elimina i file esportati. I link per votare e donare aprono il Chrome Web Store, Buy Me a Coffee o Ko-fi solo quando li selezioni. Questi siti hanno informative sulla privacy proprie. L’estensione non invia loro dati sui Reel salvati.
+
 L'estensione non ha account, backend, analisi d'uso, pubblicità o vendita di dati. Non invia metadati o preferenze allo sviluppatore o ad altri soggetti. Le richieste della pagina Facebook continuano secondo le regole di Facebook. I dati sono usati per la data e i salvataggi locali, nel rispetto dei requisiti Limited Use del Chrome Web Store. Puoi disattivare la visualizzazione nelle impostazioni e rimuovere l'estensione da Chrome in qualsiasi momento.
 
 ## Español
@@ -35,6 +39,8 @@ Una respuesta GraphQL también puede describir Reels sugeridos. La extensión la
 La identificación automática utiliza una memoria limitada de la pestaña. Cada registro caduca 30 minutos después de la última observación; la caché se borra al salir de las páginas Reel o cerrar la pestaña. La extensión no guarda las direcciones de los Reels como historial. Las preferencias de visualización, como posición, colores, tamaño del texto y opciones, se guardan en tu dispositivo mediante `chrome.storage.local` hasta que elimines la extensión o borres sus datos.
 
 Solo al pulsar Guardar Reel se guardan en `chrome.storage.local` el ID y enlace del Reel, fecha y hora de guardado, nombre del autor y, si están disponibles, enlace al perfil, miniatura del vídeo, duración, Me gusta, reacciones, número de comentarios y visualizaciones. La duración y los recuentos también pueden entrar en la caché temporal. La lista se comparte entre las cuentas de Facebook del mismo perfil del navegador. Para borrar un enlace, selecciona Eliminar en Reels guardados y confirma. Borrar los datos de la extensión o desinstalarla elimina la lista.
+
+La exportación crea un archivo Excel en tu dispositivo. Eliminar un marcador o desinstalar la extensión no borra los archivos exportados. Los enlaces para valorar o donar abren Chrome Web Store, Buy Me a Coffee o Ko-fi solo si los seleccionas. Estos sitios tienen sus propias políticas de privacidad. La extensión no les envía datos de los Reels guardados.
 
 La extensión no tiene cuenta, servidor propio, análisis de uso, publicidad ni venta de datos. No envía metadatos ni preferencias al desarrollador ni a terceros. Las solicitudes de la página de Facebook continúan conforme a las políticas de Facebook. Los datos se usan para mostrar la fecha y guardar enlaces localmente y conforme a los requisitos de uso limitado del Chrome Web Store. Puedes desactivar la visualización en los ajustes y eliminar la extensión de Chrome cuando quieras.
 
@@ -48,6 +54,8 @@ Der automatische Abgleich nutzt einen begrenzten Arbeitsspeicher des Tabs. Jeder
 
 Erst wenn du auf Reel speichern klickst, speichert die Erweiterung in `chrome.storage.local` die Reel-ID, den Link, den Speicherzeitpunkt, den Namen des Erstellers und, sofern verfügbar, Profillink, Vorschaubild aus dem Video, Dauer, „Gefällt mir“-Angaben, Reaktionen, Anzahl der Kommentare und Aufrufe. Dauer und Zähler können auch in den temporären Cache gelangen. Alle Facebook-Konten im selben Browserprofil teilen die Liste. Wähle unter Gespeicherte Reels die Option Entfernen und bestätige den Vorgang. Beim Löschen der Erweiterungsdaten oder bei der Deinstallation wird die gesamte Liste gelöscht.
 
+Beim Export wird eine Excel-Datei auf deinem Gerät erstellt. Exportierte Dateien bleiben beim Löschen von Lesezeichen oder der Deinstallation erhalten. Die Links für Bewertungen und Spenden öffnen den Chrome Web Store, Buy Me a Coffee oder Ko-fi nur auf deinen Klick. Es gelten die jeweiligen Datenschutzhinweise dieser Websites. Die Erweiterung übermittelt ihnen keine Daten zu gespeicherten Reels.
+
 Die Erweiterung hat kein Konto, keinen eigenen Server, keine Nutzungsanalyse, keine Werbung und keinen Datenverkauf. Sie sendet weder Reel-Metadaten noch Einstellungen an den Entwickler oder Dritte. Facebooks eigene Seitenanfragen bleiben von Facebooks Regeln erfasst. Die Daten werden für die Datumsanzeige und lokale Lesezeichen und gemäß den Limited-Use-Anforderungen des Chrome Web Store genutzt. Du kannst die Anzeige in den Einstellungen ausschalten und die Erweiterung jederzeit aus Chrome entfernen.
 
 ## Français
@@ -59,5 +67,7 @@ Une réponse GraphQL peut aussi décrire des Reels suggérés. L'extension l'ana
 La détection automatique utilise une mémoire limitée de l'onglet. Chaque entrée expire 30 minutes après sa dernière observation ; le cache est vidé lorsque vous quittez les pages Reel ou fermez l'onglet. L'extension n'enregistre pas les adresses des Reels comme historique. Les préférences d'affichage, telles que la position, les couleurs, la taille du texte et les options, sont conservées sur votre appareil dans `chrome.storage.local` jusqu'à la suppression de l'extension ou de ses données.
 
 Lorsque vous cliquez sur Enregistrer le Reel, l’extension conserve dans `chrome.storage.local` l’identifiant et le lien du Reel, la date et l’heure de sauvegarde, le nom de l’auteur et, si disponibles, le lien du profil, une miniature extraite de la vidéo, la durée, les mentions J’aime, les réactions, le nombre de commentaires et les vues. La durée et les compteurs peuvent aussi entrer dans le cache temporaire. Les comptes Facebook du même profil de navigateur partagent cette liste. Dans Reels enregistrés, cliquez sur Retirer et confirmez. La suppression des données de l’extension ou sa désinstallation efface la liste.
+
+L’export crée un fichier Excel sur votre appareil. La suppression d’un favori ou la désinstallation de l’extension ne supprime pas les fichiers exportés. Les liens pour noter ou faire un don ouvrent le Chrome Web Store, Buy Me a Coffee ou Ko-fi uniquement à votre demande. Ces sites ont leurs propres politiques de confidentialité. L’extension ne leur envoie aucune donnée sur les Reels enregistrés.
 
 L'extension ne possède aucun compte, serveur propre, outil d'analyse d'usage ou publicité et ne vend aucune donnée. Elle n'envoie ni métadonnées ni préférences au développeur ou à des tiers. Les requêtes de la page Facebook continuent selon les règles de Facebook. Les données servent à l’affichage de la date et aux enregistrements locaux, conformément aux exigences d'utilisation limitée du Chrome Web Store. Vous pouvez désactiver l'affichage dans les paramètres et supprimer l'extension de Chrome à tout moment.

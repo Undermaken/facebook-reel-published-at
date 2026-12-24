@@ -13,7 +13,21 @@
 body {
   width: 510px;
   margin: 0;
-  padding: 16px 18px;
+  padding: 16px 18px 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 600px;
+}
+header,
+.support {
+  flex: none;
+}
+[role='tabpanel'] {
+  min-height: 0;
+  overflow: auto;
+  margin: 0 -6px;
+  padding: 0 6px;
+  scrollbar-width: thin;
 }
 header {
   display: flex;
@@ -52,13 +66,30 @@ header p,
 }
 #page-warning:not([hidden]) {
   display: block;
-  margin: 0 0 12px;
-  padding: 6px 10px;
+  margin: 0 0 8px;
+  padding: 4px 10px;
   border: 1px solid #f2ca71;
   border-radius: 8px;
   background: #fff5d9;
   color: #684a12;
   font-size: 11px;
+}
+/* Keep the save status in view when the two-line page notice is present. */
+body:has(#settings-panel:not([hidden]) #page-warning:not([hidden])) {
+  padding-top: 10px;
+}
+body:has(#settings-panel:not([hidden]) #page-warning:not([hidden])) header {
+  margin-bottom: 9px;
+}
+#page-warning:not([hidden]) ~ main .section-label {
+  margin: 4px 0 6px;
+}
+#page-warning:not([hidden]) ~ main .divider {
+  margin: 10px 0;
+}
+#page-warning:not([hidden]) ~ footer {
+  margin: 0;
+  padding: 0 0 5px;
 }
 .display-options {
   border: 0;
@@ -255,9 +286,9 @@ footer {
   display: flex;
   align-items: center;
   gap: 7px;
-  border-top: 1px solid #e2e6ed;
-  padding-top: 12px;
+  padding: 6px 0 9px;
   margin-top: 4px;
+  border: 0;
 }
 footer p {
   font-size: 10px;
@@ -338,10 +369,8 @@ nav [aria-selected='true'],
   margin-top: 4px;
 }
 #saved-panel {
-  min-height: 280px;
-  max-height: 510px;
-  overflow: auto;
-  scrollbar-gutter: stable;
+  height: 470px;
+  padding-bottom: 12px;
 }
 #empty {
   text-align: center;
@@ -506,4 +535,323 @@ dialog button {
 dialog [value='remove'] {
   background: #b42318;
   color: white;
+}
+
+.support {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #edf3ff;
+  border-top: 1px solid #d8e4fa;
+  margin: 0 -18px;
+  padding: 8px 18px;
+}
+.support strong {
+  font-size: 12px;
+  line-height: 1.32;
+  color: #384c72;
+  font-weight: 550;
+  text-wrap: balance;
+}
+.support strong[aria-hidden] {
+  position: absolute;
+  width: 100%;
+}
+.prompts {
+  position: relative;
+  display: grid;
+  align-items: center;
+  flex: 1;
+}
+.support button,
+#export-xls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #214db3;
+  font: 600 12px/1.3 system-ui;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#coffee {
+  background: white;
+  box-shadow: 0 1px 3px #16243c20;
+}
+.support button:hover,
+#coffee:hover {
+  background: #dce8ff;
+}
+.star,
+.heart,
+.dismiss svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.star {
+  stroke: #b57207;
+  fill: #ffdf85;
+}
+.heart {
+  stroke: #cf4b67;
+  fill: #ffb5c3;
+}
+#support-dialog {
+  font-size: 13px;
+  width: 100%;
+  max-width: none;
+  bottom: 0;
+  top: auto;
+  margin: 0;
+  border-radius: 18px 18px 0 0;
+}
+#support-dialog .intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 24px;
+}
+#support-dialog .art {
+  width: 62px;
+}
+.dismiss {
+  position: absolute;
+  right: 11px;
+  top: 11px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #657389;
+  background: transparent;
+}
+.dismiss:hover {
+  background: #e8edf6;
+}
+.dismiss svg {
+  stroke: currentColor;
+  fill: none;
+  width: 18px;
+  height: 18px;
+}
+#support-description {
+  margin: 9px auto 18px;
+  line-height: 1.52;
+}
+.providers:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+#support-dialog a:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid #cddfff;
+  background: #edf3ff;
+  color: #214db3;
+  font-weight: 600;
+  text-decoration: none;
+}
+#support-dialog a::after {
+  content: '↗';
+  color: #61738f;
+}
+#support-dialog a:hover {
+  background: #e3edff;
+  border-color: #8caff5;
+}
+.switch {
+  display: block;
+  margin: 14px auto -4px;
+  padding: 6px;
+  color: #315fca;
+  background: transparent;
+}
+.switch:hover {
+  text-decoration: underline;
+}
+#export-row {
+  position: sticky;
+  top: 0;
+  background: #f7f8fa;
+  z-index: 1;
+  padding: 2px 0 10px;
+}
+#export-xls {
+  margin-left: auto;
+  background: #e6f4eb;
+  color: #096339;
+  border: 1px solid #bcdfca;
+}
+#export-xls:hover {
+  background: #d1ecdd;
+}
+#export-xls:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.support button {
+  position: relative;
+  isolation: isolate;
+}
+.support svg {
+  overflow: visible;
+  transform-origin: center;
+}
+.support #rate::before,
+.support #rate::after,
+.support #coffee::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.support #rate::before,
+.support #rate::after {
+  width: 8px;
+  height: 8px;
+  top: calc(50% - 15px);
+  left: calc(11px + 13px);
+  background: #e4970b;
+  clip-path: polygon(
+    50% 0,
+    64% 36%,
+    100% 50%,
+    64% 64%,
+    50% 100%,
+    36% 64%,
+    0 50%,
+    36% 36%
+  );
+}
+.support #rate::after {
+  width: 6px;
+  height: 6px;
+  left: calc(11px - 5px);
+  top: calc(50% + 3px);
+}
+.support #coffee::before {
+  width: 18px;
+  height: 18px;
+  left: calc(11px - 1px);
+  top: calc(50% - 9px);
+  border-radius: 50%;
+  background: #ff799b;
+  z-index: -1;
+}
+@keyframes rd-star {
+  0%,
+  10%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: rotate(-13deg) scale(0.96);
+  }
+  4.7% {
+    transform: translateY(-1.6px) rotate(13deg) scale(1.23);
+    fill: #ffca44;
+  }
+  7.5% {
+    transform: rotate(-5deg) scale(1.06);
+  }
+}
+@keyframes rd-glint {
+  0%,
+  2%,
+  10%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  5% {
+    opacity: 1;
+    transform: scale(1.07) rotate(0);
+  }
+  9% {
+    opacity: 0;
+    transform: scale(0.65) rotate(38deg);
+  }
+}
+@keyframes rd-heart {
+  0%,
+  4.3%,
+  10%,
+  100% {
+    transform: scale(1);
+  }
+  2.1% {
+    transform: scale(1.24);
+    fill: #ff829c;
+  }
+  6.4% {
+    transform: scale(1.16);
+    fill: #ff91a9;
+  }
+}
+@keyframes rd-halo {
+  0%,
+  10%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  2% {
+    opacity: 0.34;
+    transform: scale(1);
+  }
+  9% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support .star {
+    animation: rd-star 10s ease-in-out 0.55s infinite;
+  }
+  .support #rate::before {
+    animation: rd-glint 10s ease-in-out 0.55s infinite;
+  }
+  .support #rate::after {
+    animation: rd-glint 10s ease-in-out 0.72s infinite;
+  }
+  .support .heart {
+    animation: rd-heart 10s ease-in-out 2.35s infinite;
+  }
+  .support #coffee::before {
+    animation: rd-halo 10s ease-out 2.35s infinite;
+  }
+  .support button:is(:hover, :focus-visible) .star {
+    animation: none;
+    transform: scale(1.14) rotate(9deg);
+    fill: #ffcb54;
+  }
+  .support button:is(:hover, :focus-visible) .heart {
+    animation: none;
+    transform: scale(1.15);
+    fill: #ff8ca5;
+  }
+  .support button svg {
+    transition:
+      transform 0.22s ease,
+      fill 0.22s ease;
+  }
+
+  body:has(dialog[open]) .support *,
+  body:has(dialog[open]) .support button::before,
+  body:has(dialog[open]) .support button::after {
+    animation-play-state: paused;
+  }
 }

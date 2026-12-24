@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { read, utils } from 'xlsx';
 import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pageHtml, viewer } from '../fixtures/viewer';
@@ -107,6 +109,8 @@ test('explains how to open a Reel when settings are opened elsewhere', async () 
   const popup = await openPopup();
   await expect(popup.locator('#page-warning')).toBeVisible();
   await expect(popup.locator('#page-warning')).toContainText('facebook.com/reel/');
+  await expect(popup.locator('#status')).toBeInViewport({ ratio: 1 });
+  await expect(popup.locator('.support')).toBeInViewport({ ratio: 1 });
   await expect(popup.locator('#show-date')).toBeEnabled();
 });
 
@@ -719,16 +723,22 @@ test('uses explicit player counts and keeps total reactions separate from likes'
     }),
   );
   await expect(page.locator('[data-fb-reel-save] button')).toBeVisible();
-  const delivered = page.waitForEvent(
-    'console',
-    (message) =>
-      message.text().includes('records_received') &&
-      message.text().includes('"activeMatches":1'),
-  );
   await page.evaluate(async () => {
+    const delivered = new Promise<void>((resolve) => {
+      function onRecords({ data }: MessageEvent) {
+        if (data?.channel !== 'facebook-reel-date/v1' || data.type !== 'records') return;
+        if (
+          !data.records.some((record: { reactions?: number }) => record.reactions === 345)
+        )
+          return;
+        window.removeEventListener('message', onRecords);
+        resolve();
+      }
+      window.addEventListener('message', onRecords);
+    });
     await (await fetch('/api/graphql/')).text();
+    await delivered;
   });
-  await delivered;
   await page.locator('[data-fb-reel-save] button').click();
   await popup.locator('#saved-tab').click();
   const row = popup.locator('#saved-list li');
@@ -783,4 +793,145 @@ test('keeps the entire save button clickable under an author in a clipped footer
   await page.evaluate(() => history.pushState({}, '', '/watch/'));
   await expect(host).toHaveCount(0);
   await expect(page.locator('[data-fb-reel-save-slot]')).toHaveCount(0);
+});
+
+test('rotates all ten support prompts and keeps external choices behind a dialog', async () => {
+  await openExtension();
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 510, height: 600 });
+  await popup.clock.install();
+  await popup.goto(`${origin}/popup.html`);
+  const bar = popup.locator('.support');
+  const prompt = bar.locator('strong:not([aria-hidden])');
+  await expect(prompt).not.toBeEmpty();
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await expect(bar.locator('.star')).toHaveCSS('animation-name', 'rd-star');
+  await expect(bar.locator('.heart')).toHaveCSS('animation-name', 'rd-heart');
+  const lines = new Set([await prompt.textContent()]);
+  await popup.clock.fastForward(8000);
+  expect(lines.has(await prompt.textContent())).toBe(true);
+  for (let i = 1; i < 10; i++) {
+    await popup.clock.fastForward(10000);
+    lines.add(await prompt.textContent());
+  }
+  expect(lines.size).toBe(10);
+  const last = await prompt.textContent();
+  await popup.getByRole('button', { name: 'Vota' }).click();
+  const modal = popup.getByRole('dialog');
+  await expect(modal).toContainText('sempre gratuita e senza pubblicità');
+  await expect(modal.getByRole('link')).toHaveAttribute(
+    'href',
+    `https://chromewebstore.google.com/detail/${new URL(origin).hostname}/reviews`,
+  );
+  await popup.clock.fastForward(10000);
+  expect(await prompt.textContent()).toBe(last);
+  await modal.locator('.switch').click();
+  await expect(modal.getByRole('link')).toHaveCount(2);
+  await expect(modal.getByText('Buy Me a Coffee')).toHaveAttribute(
+    'href',
+    'https://www.buymeacoffee.com/BngvwuqA0',
+  );
+  await expect(modal.getByText('Ko-fi')).toHaveAttribute(
+    'href',
+    'https://ko-fi.com/I3I710CYT8',
+  );
+  await popup.screenshot({ path: test.info().outputPath('support.png') });
+  await popup.keyboard.press('Escape');
+  await expect(popup.locator('#rate')).toBeFocused();
+  await popup.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(bar.locator('.heart')).toHaveCSS('animation-name', 'none');
+  await popup.clock.fastForward(10000);
+  expect(await prompt.textContent()).not.toBe(last);
+  await popup.locator('#saved-tab').click();
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await popup.locator('#coffee').click();
+  await expect(modal.getByRole('link')).toHaveCount(2);
+  await modal.getByRole('button', { name: 'Chiudi' }).click();
+  await expect(modal).toBeHidden();
+});
+
+test('exports a local XLS with typed identifiers, dates, links and optional metrics', async () => {
+  await openExtension();
+  const popup = await openPopup();
+  await popup.locator('#saved-tab').click();
+  await expect(popup.locator('#empty')).toBeVisible();
+  const button = popup.getByRole('button', { name: 'Esporta in Excel (.xls)' });
+  await expect(button).toBeHidden();
+  const id = '1234567890123456789';
+  const url = `https://www.facebook.com/reel/${id}/`;
+  const authorUrl = 'https://www.facebook.com/creator/';
+  const savedAt = Date.UTC(2026, 0, 10, 9, 30);
+  await popup.evaluate(
+    async ({ id, url, savedAt, authorUrl }) => {
+      await chrome.storage.local.set({
+        ['savedReel:' + id]: {
+          videoId: id,
+          author: '=1+2',
+          url,
+          savedAt,
+          authorUrl,
+          likes: 0,
+          reactions: 4,
+          views: 132,
+          duration: 12.5,
+        },
+        'savedReel:12': {
+          videoId: '12',
+          author: 'Caffè',
+          url: 'https://www.facebook.com/reel/12/',
+          savedAt: savedAt - 1000,
+          comments: 0,
+        },
+        'savedReel:13': {
+          videoId: '13',
+          author: 'Invalid',
+          url: 'https://example.org/',
+          savedAt,
+        },
+      });
+    },
+    { id, url, savedAt, authorUrl },
+  );
+  await expect(popup.locator('#saved-list li')).toHaveCount(2);
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await popup.screenshot({ path: test.info().outputPath('library-export.png') });
+  await context.setOffline(true);
+  const download = popup.waitForEvent('download', { timeout: 5000 });
+  await button.click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('reels.xls');
+  const bytes = await readFile(await file.path());
+  expect(bytes.subarray(0, 8).toString('hex')).toBe('d0cf11e0a1b11ae1');
+  const book = read(bytes);
+  const sheet = book.Sheets['Reel salvati']!;
+  const rows = utils.sheet_to_json(sheet, { header: 1, defval: null });
+  expect(rows).toHaveLength(3);
+  expect(rows[1]).toEqual([
+    '=1+2',
+    url,
+    expect.any(Number),
+    authorUrl,
+    12.5,
+    0,
+    4,
+    null,
+    132,
+    id,
+  ]);
+  expect(rows[2]).toEqual([
+    'Caffè',
+    'https://www.facebook.com/reel/12/',
+    expect.any(Number),
+    null,
+    null,
+    null,
+    null,
+    0,
+    null,
+    '12',
+  ]);
+  expect(sheet['A2'].f).toBeUndefined();
+  expect(sheet['B2'].l?.Target).toBe(url);
+  expect(sheet['C2'].w).toBe('2026-01-10 10:30:00');
+  expect(sheet['D2'].l?.Target).toBe(authorUrl);
 });

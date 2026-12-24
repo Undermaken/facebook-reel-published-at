@@ -91,6 +91,21 @@ Bookmarks belong to the browser profile and are shared across Facebook logins
 in that profile. They remain until removed, extension storage is cleared or the
 extension is uninstalled. If storage is full, remove some bookmarks and retry.
 
+Choose **Export to Excel (.xls)** above a nonempty list to download `reels.xls`.
+The workbook contains the saved links, creator names and profile links, local
+save times, available durations in seconds, counts and Reel IDs. Missing values
+stay blank and IDs are text to preserve every digit. Thumbnails are excluded.
+The file is created on your device and survives bookmark removal or uninstall.
+
+## Optional support
+
+The extension is free and ad-free. Both popup tabs offer a rating on the Chrome
+Web Store or a donation through Buy Me a Coffee or Ko-fi. Only the links inside
+the dialog open external pages. The store link uses the installed extension ID,
+so an unpacked development copy won't lead to the published listing.
+The prompt changes every ten seconds in random order, pauses during dialogs
+and respects reduced-motion preferences for all animations.
+
 ## Settings
 
 Select **Date** or **Save button** above the preview to change their positions
@@ -191,8 +206,10 @@ log into Facebook or use your browser profile. Changes to `manifest.json`,
 `popup.html` or `_locales` require a full `npm run build`, including while
 `npm run dev` is running.
 
-The runtime dependencies are date-fns and Zod, bundled locally with their MIT
-licenses in `dist/DATE_FNS_LICENSE.txt` and `dist/ZOD_LICENSE.txt`. date-fns's
+SheetJS CE (`xlsx`) is pinned to its official release tarball. The build bundles
+it in a local module loaded only on export and includes its Apache 2.0 license in
+`dist/SHEETJS_LICENSE.txt`. The MIT licenses for date-fns and Zod are bundled
+in `dist/DATE_FNS_LICENSE.txt` and `dist/ZOD_LICENSE.txt`. date-fns's
 `intlFormat` and `intlFormatDistance` helpers format exact dates and relative age
 using the browser's locale data. Zod validates Facebook metadata, bridge messages
 and saved preferences, with TypeScript types inferred from the schemas. Its JIT

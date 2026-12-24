@@ -1,4 +1,5 @@
 import '../popup.css';
+import { setupSupport } from './support';
 import { createSaveIcon } from './save-icon';
 import { setupLibrary } from './library';
 import { subWeeks } from 'date-fns';
@@ -119,6 +120,7 @@ for (const control of [dateControl, saveControl]) {
   });
 }
 setupLibrary(render);
+setupSupport();
 form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('input', persist);
 for (const button of positions) {

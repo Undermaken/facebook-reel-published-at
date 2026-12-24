@@ -1,5 +1,6 @@
 import { resolveLocale, translations } from './i18n';
 import { listSaved, savedKey, savedPrefix, type SavedReel } from './saved-reels';
+import { popupText } from './popup-messages';
 
 const text = translations();
 const locale = resolveLocale().locale;
@@ -84,6 +85,25 @@ export function setupLibrary(renderSettings: () => void) {
   const list = document.querySelector('#saved-list')!;
   const empty = document.querySelector<HTMLElement>('#empty')!;
   const error = document.querySelector('#library-error')!;
+  const exportRow = document.querySelector<HTMLElement>('#export-row')!;
+  const exportButton = document.querySelector<HTMLButtonElement>('#export-xls')!;
+  exportButton.append(popupText.export);
+  exportButton.addEventListener('click', async () => {
+    exportButton.disabled = true;
+    error.textContent = '';
+    try {
+      const [items, { exportReels }] = await Promise.all([
+        listSaved(),
+        import('./export-reels'),
+      ]);
+      if (items.length) exportReels(items);
+    } catch {
+      error.textContent = popupText.exportError;
+      error.scrollIntoView({ block: 'center' });
+    } finally {
+      exportButton.disabled = false;
+    }
+  });
   const dialog = document.querySelector<HTMLDialogElement>('#remove-dialog')!;
   let selected: SavedReel | undefined;
   let revision = 0;
@@ -114,6 +134,7 @@ export function setupLibrary(renderSettings: () => void) {
         ...items.map((item) => card(item, () => confirmRemoval(item))),
       );
       empty.hidden = items.length > 0;
+      exportRow.hidden = !items.length;
       error.textContent = '';
     } catch {
       if (current === revision) error.textContent = text.loadError;
