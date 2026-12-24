@@ -103,7 +103,7 @@ The extension is free and ad-free. Both popup tabs offer a rating on the Chrome
 Web Store or a donation through Buy Me a Coffee or Ko-fi. Only the links inside
 the dialog open external pages. The store link uses the installed extension ID,
 so an unpacked development copy won't lead to the published listing.
-The prompt changes every ten seconds in random order, pauses during dialogs
+The prompt changes every five seconds in random order, pauses during dialogs
 and respects reduced-motion preferences for all animations.
 
 ## Settings

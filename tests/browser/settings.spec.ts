@@ -795,11 +795,12 @@ test('keeps the entire save button clickable under an author in a clipped footer
   await expect(page.locator('[data-fb-reel-save-slot]')).toHaveCount(0);
 });
 
-test('rotates all ten support prompts and keeps external choices behind a dialog', async () => {
+test('rotates support prompts every five seconds and keeps external choices behind a dialog', async () => {
   await openExtension();
   const popup = await context.newPage();
   await popup.setViewportSize({ width: 510, height: 600 });
-  await popup.clock.install();
+  await popup.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+  await popup.clock.pauseAt(new Date('2026-01-01T10:01:00Z'));
   await popup.goto(`${origin}/popup.html`);
   const bar = popup.locator('.support');
   const prompt = bar.locator('strong:not([aria-hidden])');
@@ -808,10 +809,13 @@ test('rotates all ten support prompts and keeps external choices behind a dialog
   await expect(bar.locator('.star')).toHaveCSS('animation-name', 'rd-star');
   await expect(bar.locator('.heart')).toHaveCSS('animation-name', 'rd-heart');
   const lines = new Set([await prompt.textContent()]);
-  await popup.clock.fastForward(8000);
+  await popup.clock.fastForward(4_999);
   expect(lines.has(await prompt.textContent())).toBe(true);
-  for (let i = 1; i < 10; i++) {
-    await popup.clock.fastForward(10000);
+  await popup.clock.fastForward(1);
+  expect(lines.has(await prompt.textContent())).toBe(false);
+  lines.add(await prompt.textContent());
+  for (let i = 2; i < 10; i++) {
+    await popup.clock.fastForward(5_000);
     lines.add(await prompt.textContent());
   }
   expect(lines.size).toBe(10);
@@ -823,7 +827,7 @@ test('rotates all ten support prompts and keeps external choices behind a dialog
     'href',
     `https://chromewebstore.google.com/detail/${new URL(origin).hostname}/reviews`,
   );
-  await popup.clock.fastForward(10000);
+  await popup.clock.fastForward(5_000);
   expect(await prompt.textContent()).toBe(last);
   await modal.locator('.switch').click();
   await expect(modal.getByRole('link')).toHaveCount(2);
@@ -840,7 +844,7 @@ test('rotates all ten support prompts and keeps external choices behind a dialog
   await expect(popup.locator('#rate')).toBeFocused();
   await popup.emulateMedia({ reducedMotion: 'reduce' });
   await expect(bar.locator('.heart')).toHaveCSS('animation-name', 'none');
-  await popup.clock.fastForward(10000);
+  await popup.clock.fastForward(5_000);
   expect(await prompt.textContent()).not.toBe(last);
   await popup.locator('#saved-tab').click();
   await expect(bar).toBeInViewport({ ratio: 1 });

@@ -66,6 +66,6 @@ export function setupSupport() {
     prompt.textContent = line;
   }
   rotate();
-  const timer = window.setInterval(rotate, 10_000);
+  const timer = window.setInterval(rotate, 5_000);
   window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
 }
