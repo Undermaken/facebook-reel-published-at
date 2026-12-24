@@ -2,6 +2,7 @@ import { bridgeMessage, post, RecordStore } from './bridge';
 import { extractRecords, getReelId, MAX_FRAME_CHARS } from './data';
 import { DateView } from './view';
 import { DEFAULT_SETTINGS, subscribeSettings } from './settings';
+import { CONTENT_PING, CONTENT_READY } from './recover-tabs';
 import { MissingBadgeDiagnostics } from './diagnostics';
 
 const controllerKey = Symbol.for('facebook-reel-date/content/v1');
@@ -10,7 +11,7 @@ const takeoverEvent = 'facebook-reel-date/controller-start';
 class ReelDateController {
   private readonly instanceId = crypto.randomUUID();
   private readonly cache = new RecordStore();
-  private readonly view = new DateView();
+  private readonly view = new DateView((id) => this.cache.get(id));
   private readonly diagnostics = new MissingBadgeDiagnostics();
   private readonly observer: MutationObserver;
   private activeId: string | null = null;
@@ -59,8 +60,8 @@ class ReelDateController {
     sender: chrome.runtime.MessageSender,
     sendResponse: (response: string) => void,
   ): void => {
-    if (message === 'facebook-reel-date/ping' && sender.id === chrome.runtime.id)
-      sendResponse('ready');
+    if (message === CONTENT_PING && sender.id === chrome.runtime.id && !this.disposed)
+      sendResponse(CONTENT_READY);
   };
 
   dispose(): void {
@@ -119,7 +120,9 @@ class ReelDateController {
       if (!text) continue;
       if (
         text.length > MAX_FRAME_CHARS ||
-        (!text.includes('publish_time') && !text.includes('ai_generated_detected_info'))
+        !/(publish_time|ai_generated_detected_info|playable_duration_in_ms|length_in_second|view_count|comment_count|like_count|unified_reactors|likers)/.test(
+          text,
+        )
       ) {
         this.seenScripts.add(script);
         continue;
@@ -136,11 +139,14 @@ class ReelDateController {
   private refresh(): void {
     if (this.activeId && getReelId(location.href) === this.activeId) {
       try {
-        const status = this.view.render(this.cache.get(this.activeId), this.settings);
-        this.diagnostics.update(this.activeId, status);
+        const status = this.view.render(this.settings);
+        this.diagnostics.update(this.settings.showDate ? this.activeId : null, status);
       } catch {
         this.view.clear();
-        this.diagnostics.update(this.activeId, 'render_failed');
+        this.diagnostics.update(
+          this.settings.showDate ? this.activeId : null,
+          'render_failed',
+        );
       }
     } else {
       this.view.clear();
@@ -175,7 +181,11 @@ class ReelDateController {
     const routeId = this.suspended ? null : getReelId(location.href);
     if (!routeId) this.cache.clear();
     const id =
-      this.suspended || !this.settingsReady || !this.settings.showDate ? null : routeId;
+      this.suspended ||
+      !this.settingsReady ||
+      (!this.settings.showDate && !this.settings.showSaveButton)
+        ? null
+        : routeId;
     if (id === this.activeId) return;
     const wasActive = this.activeId !== null;
     this.activeId = id;

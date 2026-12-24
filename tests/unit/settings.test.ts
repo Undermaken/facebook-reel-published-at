@@ -17,6 +17,8 @@ describe('appearance preferences', () => {
       }),
     ).toEqual({
       position: 'bottom',
+      showSaveButton: true,
+      savePosition: 'top',
       textColor: '#aabbcc',
       fontSize: 20,
       backgroundColor: '#123456',
@@ -41,6 +43,8 @@ describe('appearance preferences', () => {
       }),
     ).toEqual({
       position: 'author',
+      showSaveButton: true,
+      savePosition: 'top',
       textColor: '#ffffff',
       fontSize: 12,
       backgroundColor: '#111827',
@@ -63,6 +67,8 @@ describe('appearance preferences', () => {
       }),
     ).toEqual({
       position: 'top',
+      showSaveButton: true,
+      savePosition: 'top',
       textColor: '#ffcc00',
       fontSize: 18,
       backgroundColor: '#123456',

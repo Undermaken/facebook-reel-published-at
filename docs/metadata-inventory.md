@@ -8,7 +8,7 @@ an explicit association with their own story/video before displaying them.
 Some information may already appear in a Facebook menu or as an abbreviated count.
 The supplied files do not establish that every account's viewer hides these fields.
 The explicit AI indication is now available as an optional badge, disabled by
-default. The other additional fields are not displayed by the extension.
+default. Explicit bookmarks also show available duration and engagement counts. The extension labels total reactions separately when a like count is unavailable.
 
 In the paths below, `media` refers to the story's `attachments[].media`, including
 the initial `data.node` story and later deferred `data` fragments.

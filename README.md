@@ -1,7 +1,7 @@
 # Facebook Reel date
 
 A Chrome/Chromium Manifest V3 extension that displays the exact publication date
-of the active Facebook Reel, with configurable placement and appearance.
+of the active Facebook Reel and lets you save links to Reels on your device.
 
 For Chrome Web Store publication materials, see the [store kit](store/README.md).
 The [privacy policy](store/privacy-policy.md) explains the local handling of Reel
@@ -38,7 +38,7 @@ npm run build
 Click the extension in Chrome's toolbar or Extensions menu to open its settings.
 Pin it to the toolbar for quicker access. To update after a code change, build
 again and click the extension's reload button in `chrome://extensions`. Opening
-settings reconnects the date display in Reel tabs that stayed open during the
+settings reconnects the date and Save Reel button in Reel tabs that stayed open during the
 extension reload. Reload Facebook to apply changes to the page-world network
 observer or recover metadata fetched while the extension was unavailable. To
 uninstall, use **Remove** on that page.
@@ -73,12 +73,57 @@ The logs contain reason codes, not GraphQL response bodies or Reel URLs.
 The settings popup explains when the active tab is outside a supported
 `www.facebook.com/reel/<numeric-id>` page. Settings remain editable there.
 
+## Saved Reels
+
+Click **Save Reel** on the active player to bookmark it on this device. A toast
+confirms the write and the button changes to **Saved**. Open **Saved Reels** in
+the popup to see the newest bookmarks first. Open the Reel or its creator in a
+new tab, or choose **Remove** and confirm to delete a local bookmark.
+
+Each bookmark has its own `chrome.storage.local` key, `savedReel:<id>`. It
+contains the canonical link, save time, author and available profile link,
+duration, likes, reactions, comments and views. Counts are snapshots. When likes are
+unknown, total reactions are labeled separately. Missing counts are omitted.
+The Saved Reels tab shows the number of bookmarks, including when the list is empty.
+A small WebP frame is stored when the browser permits reading the
+video. Otherwise a placeholder appears. The extension never downloads the video.
+Bookmarks belong to the browser profile and are shared across Facebook logins
+in that profile. They remain until removed, extension storage is cleared or the
+extension is uninstalled. If storage is full, remove some bookmarks and retry.
+
+Choose **Export to Excel (.xls)** above a nonempty list. The file name includes
+the local export date in browser locale order, such as `reels-03-24-2026.xls`
+in US English or `reels-24-03-2026.xls` in Italian.
+The workbook contains the saved links, creator names and profile links, local
+save times, durations rounded to whole seconds, counts and Reel IDs. Missing values
+stay blank and IDs are text to preserve every digit. Thumbnails are excluded.
+The file is created on your device and survives bookmark removal or uninstall.
+
+## Optional support
+
+The extension is free and ad-free. Both popup tabs offer a rating on the Chrome
+Web Store or a donation through Buy Me a Coffee or Ko-fi. Only the links inside
+the dialog open external pages. The store link uses the installed extension ID,
+so an unpacked development copy won't lead to the published listing.
+The prompt changes every five seconds in random order, pauses during dialogs
+and respects reduced-motion preferences for all animations.
+
 ## Settings
 
-The **Display** section groups all three checkboxes:
+Select **Date** or **Save button** above the preview to change their positions
+independently. They stack when both use the same position. Below the author,
+the extension reserves space in the row and draws the button outside the clipped
+footer. If the video controls leave too little room, it moves above the name.
+
+The **Display** section groups the following options:
+
+- **Show save button** defaults to on, at the top center. Saving works without
+  publication metadata. When the date is disabled, available details come from
+  the page, the player and any previously cached records.
 
 - **Show date** is on by default. Turning it off hides the whole label, including
-  relative age and the AI badge, and stops GraphQL observation and DOM scanning.
+  relative age and the AI badge, and stops GraphQL observation.
+  Hiding both controls also stops DOM scanning.
   Preferences and the current Reel's bounded in-memory metadata survive a pause.
   Turning it back on restores the label without another Facebook request when its
   metadata is still cached. Leaving the Reel route or unloading the page clears
@@ -105,17 +150,15 @@ fa". This line updates once per minute while the Reel is visible.
 The mockup shows a local illustration of a dancer, with the author near the bottom
 of the frame. It uses the same label renderer as the real Reel, at a smaller scale.
 Preferences save automatically and update open Reel tabs without reloading. Opening
-settings also reconnects the date display in Reel tabs whose content script was
+settings also reconnects the date and Save Reel button in Reel tabs whose content script was
 left behind by an extension reload; live tabs keep their existing metadata and are
-not reinjected. Only
-appearance preferences persist locally. Reel IDs and publication metadata
-remain in memory. The default is below the author, white 12 px text on a dark
+not reinjected. Appearance preferences and explicit bookmarks persist locally. The default is below the author, white 12 px text on a dark
 background and a subtle gray border, with relative age off. Preferences use
 `chrome.storage.local`, shared across the popup and Reel tabs and retained after
 browser restarts. They are not stored in Facebook's own `localStorage` or synced
 to an account. Existing preferences remain valid when a new option is added.
 
-While the date is loading or unknown, the extension displays nothing. It shows
+While the date is loading or unknown, the date label stays hidden. It shows
 the localized **Creation date unavailable** message only when a known matching
 owner's publication context explicitly contains `publish_time: null`. Omitted
 fields, invalid values, request failures and waiting timers never imply absence.
@@ -165,8 +208,10 @@ log into Facebook or use your browser profile. Changes to `manifest.json`,
 `popup.html` or `_locales` require a full `npm run build`, including while
 `npm run dev` is running.
 
-The runtime dependencies are date-fns and Zod, bundled locally with their MIT
-licenses in `dist/DATE_FNS_LICENSE.txt` and `dist/ZOD_LICENSE.txt`. date-fns's
+SheetJS CE (`xlsx`) is pinned to its official release tarball. The build bundles
+it in a local module loaded only on export and includes its Apache 2.0 license in
+`dist/SHEETJS_LICENSE.txt`. The MIT licenses for date-fns and Zod are bundled
+in `dist/DATE_FNS_LICENSE.txt` and `dist/ZOD_LICENSE.txt`. date-fns's
 `intlFormat` and `intlFormatDistance` helpers format exact dates and relative age
 using the browser's locale data. Zod validates Facebook metadata, bridge messages
 and saved preferences, with TypeScript types inferred from the schemas. Its JIT
@@ -251,11 +296,11 @@ script to load them before observing responses, so a saved disabled preference
 does not briefly activate interception at page startup.
 
 The **`storage`** permission lets the popup and isolated content script save
-appearance preferences with `chrome.storage.local`; changes propagate through
+appearance preferences and selected Reels with `chrome.storage.local`. Changes propagate through
 `storage.onChanged`. The **`scripting`** permission and a host permission limited to
 `https://www.facebook.com/*` let the popup reconnect already-open Reel tabs after
 an extension reload. On opening settings, it pings each Reel tab and reinjects the
-two scripts only if no current content script responds. This also needs
+two scripts if the tab fails to respond or reports an older control version. This also needs
 `chrome.tabs.query` and `chrome.tabs.sendMessage`, but not the broad `tabs` API
 permission. See the [Chrome storage API](https://developer.chrome.com/docs/extensions/reference/api/storage),
 [scripting API](https://developer.chrome.com/docs/extensions/reference/api/scripting),
@@ -269,7 +314,7 @@ preferences or invoke storage operations.
 ### Bridge and resource limits
 
 The MAIN script sends only a video ID and optional validated publication time,
-confirmed-absence flag and AI boolean through
+confirmed-absence flag, AI boolean, duration and engagement counts through
 `window.postMessage`, with an exact target origin and a versioned channel.
 The isolated script checks `event.source` and `event.origin`, then uses a Zod
 discriminated union to validate the channel and each message's payload. Record
@@ -371,7 +416,7 @@ extra UI. Confirmed absence is displayed only under the explicit conditions abov
 - Below-frame placement is conservative on very small viewports or unusual player
   transforms. If the label cannot fit while keeping the video usable, it is hidden
   until space is available. The extension does not wrap or reparent Facebook's DOM.
-- Opening settings reconnects the date display in already-open Reel tabs after an
+- Opening settings reconnects the date and Save Reel button in already-open Reel tabs after an
   extension reload. An existing page-world network observer can continue running
   its previous code because its page-level marker prevents a second installation.
   Reload Facebook to apply network-observer code changes or recover metadata fetched
@@ -385,4 +430,4 @@ private attachments are deliberately excluded from source and test fixtures.
 For other metadata observed in the supplied response, see
 [the metadata inventory](docs/metadata-inventory.md). These are observations for
 possible future features. The AI indication is now available as an optional badge;
-the remaining additional metadata is not displayed.
+the extension can include available duration and counts in bookmarks.

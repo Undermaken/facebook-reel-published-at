@@ -6,11 +6,11 @@ These notes match the current Manifest V3 package. Recheck the final package bef
 
 **Single purpose**
 
-Display the publication date and time of the Facebook Reel currently being viewed, with optional elapsed time and a Facebook-provided AI indication, using metadata already loaded by Facebook.
+Help users identify and revisit Facebook Reels by displaying publication information and letting them bookmark selected Reels locally.
 
 **Why `storage` is needed**
 
-Save the user's display preferences, including position, colors, size, and optional labels, in `chrome.storage.local` on the user's device. Reel metadata is never saved there.
+Save the user's display preferences, including position, colors, size, and optional labels, in `chrome.storage.local` on the user's device. The same storage holds bookmarks the user explicitly creates, including a local thumbnail when readable.
 
 **Why `scripting` is needed**
 
@@ -26,7 +26,7 @@ No. All extension code and dependencies are bundled in the ZIP. The extension re
 
 **Data handling**
 
-The extension locally processes the current Reel URL and selected website content: Reel/video ID, owner ID, shareable URL, publication time, and an explicit AI flag if present. Facebook GraphQL responses may also contain suggested Reels; candidate records can enter the short-lived cache to identify the active Reel, while unrelated response fields are not retained. It uses these records only to show the date, optional elapsed time, and optional AI badge for the active Reel. Reel metadata remains in bounded memory; each entry expires 30 minutes after its last observation, and the cache clears on Reel exit or tab close. Display preferences remain in local browser storage until removed. The extension sends no data to the developer, analytics providers, or other third parties. It makes no extra Facebook request.
+The extension locally processes the current Reel URL and selected website content: Reel/video ID, owner ID, shareable URL, publication time, and an explicit AI flag if present. Facebook GraphQL responses may also contain suggested Reels; candidate records can enter the short-lived cache to identify the active Reel, while unrelated response fields are not retained. It also reads the available duration and engagement counts. The temporary cache is bounded in memory. Each entry expires 30 minutes after its last observation, and the cache clears on Reel exit or tab close. Display preferences and explicit bookmarks remain in local browser storage until removed. Bookmarks include Reel ID, link, save time, author, profile link, and available thumbnail, duration and counts of likes, reactions, comments and views. The extension sends no data to the developer, analytics providers, or other third parties. It makes no extra Facebook request.
 
 For the dashboard's data-category checkboxes, disclose **Website content**. Chrome says local processing still counts as handling user data. The extension reads the current Reel URL but does not create a list of visited pages; compare the dashboard's current wording for **Web history** before submitting. Do not claim that the extension handles no user data.
 
@@ -50,7 +50,9 @@ Replace `PUBLIC_REEL_URL_WITH_VISIBLE_DATE` with a real public Reel that the ext
 3. Open the extension popup. Select Top center, Below the Reel, and Below the creator. The date moves without a page reload.
 4. Change the text or background color. The open Reel updates.
 5. Enable Show time elapsed. Enable Show AI badge only on a Reel that Facebook explicitly marks as AI-generated.
-6. Disable Show date to hide the label. Some Reels do not provide usable publication metadata, so please use the supplied test URL for the primary check.
+6. Select Save Reel, open Saved Reels and choose Export to Excel (.xls). Check the local export date in the filename and whole seconds for any available durations. The file is generated locally.
+7. Reopen the link in a new tab, then remove the bookmark and confirm.
+8. Disable Show date to hide the label. Some Reels do not provide usable publication metadata, so please use the supplied test URL for the primary check.
 ```
 
 If Facebook requires a login to reach the test Reel, provide reviewer-only credentials in the dashboard's Test instructions tab, not in Git or the public description.

@@ -50,7 +50,7 @@
   <body>
     <header>
       <h1>Facebook Reel dates — privacy policy</h1>
-      <p>Last updated: 13 November 2026</p>
+      <p>Last updated: 24 December 2026</p>
     </header>
 
     <nav aria-label="Policy languages">
@@ -77,9 +77,9 @@
           page. Only on a matching Reel page does it inspect already-loaded page data and
           Facebook GraphQL responses. It may read the Reel or video ID, creator ID,
           shareable URL, publication timestamp, and explicit AI flag. These values are
-          used only to match the visible Reel and display its information. On other
-          Facebook pages, it checks the address and local preferences without inspecting
-          page metadata or GraphQL response bodies.
+          used to identify the visible Reel, display its information and let you save a
+          link. On other Facebook pages, it checks the address and local preferences
+          without inspecting page metadata or GraphQL response bodies.
         </p>
         <p>
           A GraphQL response can also describe suggested Reels. The extension parses it
@@ -89,13 +89,30 @@
         </p>
         <h3>Storage and retention</h3>
         <p>
-          Reel metadata stays in bounded memory in the browser tab. An entry expires 30
+          Automatic matching uses bounded memory in the browser tab. An entry expires 30
           minutes after its latest observation; the cache is cleared when you leave Reel
-          pages or close the tab. The extension does not save Reel addresses as browsing
-          history. Display preferences, including position, colors, text size, and
-          optional labels, are stored on your device in
+          pages or close the tab. Reel addresses are saved only on request. Display
+          preferences, including position, colors, text size, and optional labels, are
+          stored on your device in
           <code>chrome.storage.local</code> until you remove the extension or clear its
           storage.
+        </p>
+        <h3>Saved Reels</h3>
+        <p>
+          Only when you click Save Reel does the extension store a bookmark in
+          <code>chrome.storage.local</code>. It includes the Reel ID and link, save time,
+          creator name and available profile link, thumbnail from the video, duration,
+          likes, reactions, comment counts and views. Duration and counts may also enter
+          the temporary cache. Bookmarks are shared across Facebook logins in the same
+          browser profile. Remove a bookmark in Saved Reels and confirm, clear extension
+          storage or uninstall the extension to delete it.
+        </p>
+        <p>
+          Exporting creates an Excel file on your device. Deleting a bookmark or
+          uninstalling the extension does not delete exported files. Rating and donation
+          links open the Chrome Web Store, Buy Me a Coffee or Ko-fi only when you follow
+          them. These sites have their own privacy policies. The extension sends them no
+          bookmark data.
         </p>
         <h3>Sharing, permissions, and your choices</h3>
         <p>
@@ -103,11 +120,11 @@
           or sale of data. It does not send Reel metadata or preferences to the developer
           or other third parties, make additional Facebook requests, read cookies, or
           access other websites. Facebook's own page requests remain subject to Facebook's
-          privacy practices. The
-          <code>storage</code> permission saves preferences; the
-          <code>scripting</code> permission reconnects an open Reel tab after an extension
-          restart. The extension may write local diagnostic status messages to the browser
-          console, without response bodies or Reel IDs.
+          privacy practices. The <code>storage</code> permission saves preferences and
+          bookmarks. The <code>scripting</code> permission reconnects an open Reel tab
+          after an extension restart. The extension may write local diagnostic status
+          messages to the browser console, including Reel IDs but excluding response
+          bodies.
         </p>
         <p>
           You can disable the date in settings, change your preferences, or remove the
@@ -136,27 +153,45 @@
           riconoscere i Reel. Solo su una pagina Reel corrispondente esamina i dati già
           caricati e le risposte GraphQL di Facebook. Può leggere l'ID del Reel o video,
           l'ID dell'autore, l'URL condivisibile, la data di pubblicazione e l'indicatore
-          AI esplicito. Questi valori servono soltanto ad associare i dati al Reel
-          visibile e a mostrarli. Sulle altre pagine Facebook controlla l'indirizzo e le
-          preferenze locali, senza esaminare i metadati della pagina o il contenuto delle
-          risposte GraphQL.
+          AI esplicito. Questi dati servono a riconoscere il Reel, mostrarne le
+          informazioni e permetterti di salvarlo. Sulle altre pagine Facebook controlla
+          l'indirizzo e le preferenze locali, senza esaminare i metadati della pagina o il
+          contenuto delle risposte GraphQL.
         </p>
         <p>
           Una risposta GraphQL può descrivere anche Reel suggeriti. L'estensione la
           analizza in locale e può conservare nella cache temporanea ID dei video, date di
-          pubblicazione e indicatori AI candidati per identificare il Reel attivo. Non
-          conserva altri campi della risposta.
+          pubblicazione e indicatori AI candidati per identificare il Reel attivo. Ignora
+          i campi estranei a queste funzioni.
         </p>
         <h3>Conservazione</h3>
         <p>
-          I metadati dei Reel restano in una memoria limitata nella scheda del browser.
+          Il riconoscimento automatico usa una memoria limitata nella scheda del browser.
           Ogni record scade 30 minuti dopo l'ultima osservazione; la cache viene svuotata
-          quando esci dalle pagine Reel o chiudi la scheda. L'estensione non salva gli
-          indirizzi dei Reel come cronologia. Le preferenze di visualizzazione, tra cui
-          posizione, colori, dimensione del testo e opzioni, sono salvate sul dispositivo
-          in
+          quando esci dalle pagine Reel o chiudi la scheda. L’estensione salva i link dei
+          Reel solo su richiesta. Le preferenze di visualizzazione, tra cui posizione,
+          colori, dimensione del testo e opzioni, sono salvate sul dispositivo in
           <code>chrome.storage.local</code> finché rimuovi l'estensione o ne cancelli i
           dati.
+        </p>
+        <h3>Reel salvati</h3>
+        <p>
+          Solo quando premi Salva Reel, l’estensione salva in
+          <code>chrome.storage.local</code> l’ID e il link del Reel, la data e l’ora del
+          salvataggio, il nome dell’autore e, se disponibili, il link al profilo, una
+          miniatura tratta dal video, durata, Mi piace, reazioni, numero di commenti e
+          visualizzazioni. Durata e conteggi possono anche entrare nella cache temporanea.
+          La lista è condivisa tra gli account Facebook che usano lo stesso profilo del
+          browser. Per eliminare una voce, scegli Rimuovi in Reel salvati e conferma. La
+          cancellazione dei dati dell’estensione o la disinstallazione elimina l’intera
+          lista.
+        </p>
+        <p>
+          L’esportazione crea un file Excel sul dispositivo. Rimuovere un Reel o
+          disinstallare l’estensione non elimina i file esportati. I link per votare e
+          donare aprono il Chrome Web Store, Buy Me a Coffee o Ko-fi solo quando li
+          selezioni. Questi siti hanno informative sulla privacy proprie. L’estensione non
+          invia loro dati sui Reel salvati.
         </p>
         <h3>Condivisione, permessi e scelte</h3>
         <p>
@@ -165,10 +200,10 @@
           sviluppatore o ad altri soggetti, non effettua richieste aggiuntive a Facebook,
           non legge i cookie e non accede ad altri siti. Le richieste della pagina
           Facebook restano soggette alle pratiche privacy di Facebook. Il permesso
-          <code>storage</code> salva le preferenze; <code>scripting</code> ricollega una
-          scheda Reel già aperta dopo il riavvio dell'estensione. L'estensione può
-          scrivere messaggi diagnostici locali nella console del browser, senza contenuti
-          delle risposte o ID dei Reel.
+          <code>storage</code> salva le preferenze e i Reel scelti.
+          <code>scripting</code> ricollega una scheda Reel già aperta dopo il riavvio
+          dell'estensione. L'estensione può scrivere messaggi diagnostici locali nella
+          console del browser, con gli ID dei Reel e senza contenuti delle risposte.
         </p>
         <p>
           Puoi disattivare la data nelle impostazioni, cambiare le preferenze o rimuovere
@@ -187,39 +222,54 @@
         <h3>Responsable y contacto</h3>
         <p>
           La extensión la proporciona Matteo Boschi. Para consultas sobre privacidad,
-          escribe a
-          <a href="mailto:mbmaken@hotmail.it">mbmaken@hotmail.it</a>.
+          escribe a <a href="mailto:mbmaken@hotmail.it">mbmaken@hotmail.it</a>.
         </p>
         <h3>Finalidad y datos utilizados</h3>
         <p>
           La extensión muestra la fecha y la hora de publicación del Reel de Facebook que
           estás viendo, con opciones para mostrar el tiempo transcurrido y la indicación
-          de IA proporcionada por Facebook. En
-          <code>www.facebook.com</code> comprueba la dirección para reconocer páginas de
-          Reels. Solo en una página Reel correspondiente examina los datos ya cargados y
-          las respuestas GraphQL de Facebook. Puede leer el ID del Reel o vídeo, el ID del
-          autor, la URL para compartir, la fecha de publicación y la indicación explícita
-          de IA. Usa estos valores únicamente para identificar el Reel visible y mostrar
-          su información. En otras páginas de Facebook comprueba la dirección y las
-          preferencias locales, sin examinar los metadatos ni el contenido de las
-          respuestas GraphQL.
+          de IA proporcionada por Facebook. En <code>www.facebook.com</code> comprueba la
+          dirección para reconocer páginas de Reels. Solo en una página Reel
+          correspondiente examina los datos ya cargados y las respuestas GraphQL de
+          Facebook. Puede leer el ID del Reel o vídeo, el ID del autor, la URL para
+          compartir, la fecha de publicación y la indicación explícita de IA. Usa estos
+          valores para identificar el Reel, mostrar su información y permitirte guardar el
+          enlace. En otras páginas de Facebook comprueba la dirección y las preferencias
+          locales, sin examinar los metadatos ni el contenido de las respuestas GraphQL.
         </p>
         <p>
           Una respuesta GraphQL también puede describir Reels sugeridos. La extensión la
           analiza localmente y puede conservar en su caché temporal ID de vídeos, fechas
           de publicación e indicaciones de IA candidatas para identificar el Reel activo.
-          No conserva otros campos de la respuesta.
+          Ignora los campos ajenos a estas funciones.
         </p>
         <h3>Almacenamiento y conservación</h3>
         <p>
-          Los metadatos de los Reels permanecen en una memoria limitada de la pestaña.
-          Cada registro caduca 30 minutos después de la última observación; la caché se
-          borra al salir de las páginas Reel o cerrar la pestaña. La extensión no guarda
-          las direcciones de los Reels como historial. Las preferencias de visualización,
-          como posición, colores, tamaño del texto y opciones, se guardan en tu
-          dispositivo mediante
-          <code>chrome.storage.local</code> hasta que elimines la extensión o borres sus
-          datos.
+          La identificación automática utiliza una memoria limitada de la pestaña. Cada
+          registro caduca 30 minutos después de la última observación; la caché se borra
+          al salir de las páginas Reel o cerrar la pestaña. La extensión no guarda las
+          direcciones de los Reels como historial. Las preferencias de visualización, como
+          posición, colores, tamaño del texto y opciones, se guardan en tu dispositivo
+          mediante <code>chrome.storage.local</code> hasta que elimines la extensión o
+          borres sus datos.
+        </p>
+        <h3>Reels guardados</h3>
+        <p>
+          Solo al pulsar Guardar Reel se guardan en <code>chrome.storage.local</code> el
+          ID y enlace del Reel, fecha y hora de guardado, nombre del autor y, si están
+          disponibles, enlace al perfil, miniatura del vídeo, duración, Me gusta,
+          reacciones, número de comentarios y visualizaciones. La duración y los recuentos
+          también pueden entrar en la caché temporal. La lista se comparte entre las
+          cuentas de Facebook del mismo perfil del navegador. Para borrar un enlace,
+          selecciona Eliminar en Reels guardados y confirma. Borrar los datos de la
+          extensión o desinstalarla elimina la lista.
+        </p>
+        <p>
+          La exportación crea un archivo Excel en tu dispositivo. Eliminar un marcador o
+          desinstalar la extensión no borra los archivos exportados. Los enlaces para
+          valorar o donar abren Chrome Web Store, Buy Me a Coffee o Ko-fi solo si los
+          seleccionas. Estos sitios tienen sus propias políticas de privacidad. La
+          extensión no les envía datos de los Reels guardados.
         </p>
         <h3>Compartición, permisos y opciones</h3>
         <p>
@@ -228,10 +278,10 @@
           desarrollador o a terceros, no realiza solicitudes adicionales a Facebook, no
           lee cookies ni accede a otros sitios. Las solicitudes de la propia página de
           Facebook siguen sujetas a sus prácticas de privacidad. El permiso
-          <code>storage</code> guarda las preferencias; <code>scripting</code> reconecta
-          una pestaña Reel abierta tras reiniciar la extensión. Puede escribir mensajes de
-          diagnóstico locales en la consola del navegador, sin contenido de respuestas ni
-          ID de Reels.
+          <code>storage</code> guarda las preferencias y los enlaces elegidos.
+          <code>scripting</code> reconecta una pestaña Reel abierta tras reiniciar la
+          extensión. Puede escribir mensajes de diagnóstico locales en la consola del
+          navegador, con los ID de los Reels y sin el contenido de las respuestas.
         </p>
         <p>
           Puedes desactivar la fecha en la configuración, cambiar tus preferencias o
@@ -251,8 +301,7 @@
         <h3>Verantwortlicher und Kontakt</h3>
         <p>
           Die Erweiterung wird von Matteo Boschi bereitgestellt. Fragen zum Datenschutz
-          bitte an
-          <a href="mailto:mbmaken@hotmail.it">mbmaken@hotmail.it</a> senden.
+          bitte an <a href="mailto:mbmaken@hotmail.it">mbmaken@hotmail.it</a> senden.
         </p>
         <h3>Zweck und verwendete Daten</h3>
         <p>
@@ -264,25 +313,45 @@
           Daten und GraphQL-Antworten von Facebook. Dabei kann sie die Reel- oder
           Video-ID, die ID des Erstellers, die teilbare URL, den
           Veröffentlichungszeitpunkt und eine ausdrückliche KI-Kennzeichnung lesen. Diese
-          Werte werden nur zur Zuordnung des sichtbaren Reels und zur Anzeige verwendet.
-          Auf anderen Facebook-Seiten prüft sie die Adresse und lokale Einstellungen, aber
-          keine Seitenmetadaten oder GraphQL-Antwortinhalte.
+          Daten dienen dazu, das Reel zu erkennen, seine Informationen anzuzeigen und den
+          Link auf Wunsch zu speichern. Auf anderen Facebook-Seiten prüft sie die Adresse
+          und lokale Einstellungen, aber keine Seitenmetadaten oder
+          GraphQL-Antwortinhalte.
         </p>
         <p>
           Eine GraphQL-Antwort kann auch vorgeschlagene Reels enthalten. Die Erweiterung
           analysiert sie lokal und kann Video-IDs, Veröffentlichungszeiten und
           KI-Kennzeichnungen möglicher Reels kurzzeitig im Cache speichern, um das aktive
-          Reel zu erkennen. Andere Antwortfelder werden nicht gespeichert.
+          Reel zu erkennen. Unnötige Antwortfelder werden nicht gespeichert.
         </p>
         <h3>Speicherung und Aufbewahrung</h3>
         <p>
-          Reel-Metadaten bleiben in einem begrenzten Arbeitsspeicher des Tabs. Jeder
+          Der automatische Abgleich nutzt einen begrenzten Arbeitsspeicher des Tabs. Jeder
           Eintrag verfällt 30 Minuten nach der letzten Beobachtung; der Cache wird beim
           Verlassen von Reel-Seiten oder beim Schließen des Tabs geleert. Die Erweiterung
           speichert Reel-Adressen nicht als Browserverlauf. Anzeigeeinstellungen wie
           Position, Farben, Schriftgröße und Optionen werden auf deinem Gerät in
           <code>chrome.storage.local</code> gespeichert, bis du die Erweiterung oder ihre
           Daten entfernst.
+        </p>
+        <h3>Gespeicherte Reels</h3>
+        <p>
+          Erst wenn du auf Reel speichern klickst, speichert die Erweiterung in
+          <code>chrome.storage.local</code> die Reel-ID, den Link, den Speicherzeitpunkt,
+          den Namen des Erstellers und, sofern verfügbar, Profillink, Vorschaubild aus dem
+          Video, Dauer, „Gefällt mir“-Angaben, Reaktionen, Anzahl der Kommentare und
+          Aufrufe. Dauer und Zähler können auch in den temporären Cache gelangen. Alle
+          Facebook-Konten im selben Browserprofil teilen die Liste. Wähle unter
+          Gespeicherte Reels die Option Entfernen und bestätige den Vorgang. Beim Löschen
+          der Erweiterungsdaten oder bei der Deinstallation wird die gesamte Liste
+          gelöscht.
+        </p>
+        <p>
+          Beim Export wird eine Excel-Datei auf deinem Gerät erstellt. Exportierte Dateien
+          bleiben beim Löschen von Lesezeichen oder der Deinstallation erhalten. Die Links
+          für Bewertungen und Spenden öffnen den Chrome Web Store, Buy Me a Coffee oder
+          Ko-fi nur auf deinen Klick. Es gelten die jeweiligen Datenschutzhinweise dieser
+          Websites. Die Erweiterung übermittelt ihnen keine Daten zu gespeicherten Reels.
         </p>
         <h3>Weitergabe, Berechtigungen und Auswahl</h3>
         <p>
@@ -291,11 +360,11 @@
           Reel-Metadaten noch Einstellungen an den Entwickler oder Dritte, stellt keine
           zusätzlichen Facebook-Anfragen, liest keine Cookies und greift nicht auf andere
           Websites zu. Facebooks eigene Seitenanfragen unterliegen weiterhin dessen
-          Datenschutzpraktiken. Die Berechtigung
-          <code>storage</code> speichert Einstellungen; <code>scripting</code>
-          verbindet einen offenen Reel-Tab nach einem Neustart der Erweiterung erneut. Die
-          Erweiterung kann lokale Diagnosemeldungen ohne Antwortinhalte oder Reel-IDs in
-          die Browserkonsole schreiben.
+          Datenschutzpraktiken. Die Berechtigung <code>storage</code> speichert
+          Einstellungen und Lesezeichen. <code>scripting</code> verbindet einen offenen
+          Reel-Tab nach einem Neustart der Erweiterung erneut. Die Erweiterung kann lokale
+          Diagnosemeldungen mit Reel-IDs und ohne Antwortinhalte in die Browserkonsole
+          schreiben.
         </p>
         <p>
           Du kannst die Datumsanzeige in den Einstellungen ausschalten, Einstellungen
@@ -325,27 +394,47 @@
           Reel. Sur une page Reel correspondante seulement, elle examine les données déjà
           chargées et les réponses GraphQL de Facebook. Elle peut lire l'identifiant du
           Reel ou de la vidéo, celui de l'auteur, l'URL de partage, l'heure de publication
-          et un signalement explicite d'IA. Ces valeurs servent uniquement à reconnaître
-          le Reel visible et à afficher ses informations. Sur les autres pages Facebook,
-          elle vérifie l'adresse et les préférences locales sans examiner les métadonnées
-          ni le contenu des réponses GraphQL.
+          et un signalement explicite d'IA. Ces valeurs servent à reconnaître le Reel,
+          afficher ses informations et vous permettre d’enregistrer son lien. Sur les
+          autres pages Facebook, elle vérifie l'adresse et les préférences locales sans
+          examiner les métadonnées ni le contenu des réponses GraphQL.
         </p>
         <p>
           Une réponse GraphQL peut aussi décrire des Reels suggérés. L'extension l'analyse
           localement et peut conserver temporairement dans son cache des identifiants
           vidéo, des dates de publication et des indications d'IA candidates pour
-          reconnaître le Reel actif. Elle ne conserve pas les autres champs de la réponse.
+          reconnaître le Reel actif. Elle ignore les champs sans rapport avec ces
+          fonctions.
         </p>
         <h3>Stockage et conservation</h3>
         <p>
-          Les métadonnées des Reels restent dans une mémoire limitée de l'onglet. Chaque
-          entrée expire 30 minutes après sa dernière observation ; le cache est vidé
-          lorsque vous quittez les pages Reel ou fermez l'onglet. L'extension n'enregistre
-          pas les adresses des Reels comme historique. Les préférences d'affichage, telles
-          que la position, les couleurs, la taille du texte et les options, sont
-          conservées sur votre appareil dans
-          <code>chrome.storage.local</code> jusqu'à la suppression de l'extension ou de
-          ses données.
+          La détection automatique utilise une mémoire limitée de l'onglet. Chaque entrée
+          expire 30 minutes après sa dernière observation ; le cache est vidé lorsque vous
+          quittez les pages Reel ou fermez l'onglet. L'extension n'enregistre pas les
+          adresses des Reels comme historique. Les préférences d'affichage, telles que la
+          position, les couleurs, la taille du texte et les options, sont conservées sur
+          votre appareil dans <code>chrome.storage.local</code> jusqu'à la suppression de
+          l'extension ou de ses données.
+        </p>
+        <h3>Reels enregistrés</h3>
+        <p>
+          Lorsque vous cliquez sur Enregistrer le Reel, l’extension conserve dans
+          <code>chrome.storage.local</code> l’identifiant et le lien du Reel, la date et
+          l’heure de sauvegarde, le nom de l’auteur et, si disponibles, le lien du profil,
+          une miniature extraite de la vidéo, la durée, les mentions J’aime, les
+          réactions, le nombre de commentaires et les vues. La durée et les compteurs
+          peuvent aussi entrer dans le cache temporaire. Les comptes Facebook du même
+          profil de navigateur partagent cette liste. Dans Reels enregistrés, cliquez sur
+          Retirer et confirmez. La suppression des données de l’extension ou sa
+          désinstallation efface la liste.
+        </p>
+        <p>
+          L’export crée un fichier Excel sur votre appareil. La suppression d’un favori ou
+          la désinstallation de l’extension ne supprime pas les fichiers exportés. Les
+          liens pour noter ou faire un don ouvrent le Chrome Web Store, Buy Me a Coffee ou
+          Ko-fi uniquement à votre demande. Ces sites ont leurs propres politiques de
+          confidentialité. L’extension ne leur envoie aucune donnée sur les Reels
+          enregistrés.
         </p>
         <h3>Partage, autorisations et choix</h3>
         <p>
@@ -354,11 +443,11 @@
           préférences au développeur ou à des tiers, ne lance aucune requête Facebook
           supplémentaire, ne lit pas les cookies et n'accède pas aux autres sites. Les
           requêtes de la page Facebook restent soumises aux pratiques de confidentialité
-          de Facebook. L'autorisation <code>storage</code> conserve les préférences ;
-          <code>scripting</code> reconnecte un onglet Reel déjà ouvert après un
-          redémarrage de l'extension. Celle-ci peut écrire des messages de diagnostic
-          locaux dans la console du navigateur, sans contenu des réponses ni identifiants
-          de Reels.
+          de Facebook. L’autorisation <code>storage</code> conserve les préférences et les
+          liens enregistrés. <code>scripting</code> reconnecte un onglet Reel déjà ouvert
+          après un redémarrage de l'extension. Celle-ci peut écrire des messages de
+          diagnostic locaux dans la console du navigateur, avec les identifiants des Reels
+          et sans le contenu des réponses.
         </p>
         <p>
           Vous pouvez désactiver la date dans les paramètres, modifier vos préférences ou
